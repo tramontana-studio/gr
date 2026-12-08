@@ -148,7 +148,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-acc summary::after { transform: rotate(90deg); }
 .gr-acc[open] summary::before { transform: rotate(45deg); }
 .gr-acc[open] summary::after { transform: rotate(135deg); }   /* open: + turns into x */
-.gr-acc__desc, .gr-acc__list { font-size: var(--t-lead); line-height: var(--lh-text); }
+.gr-acc__desc, .gr-acc__list { font-size: var(--t-body); line-height: var(--lh-text); }
 .gr-acc__desc { grid-column: 1 / span 9; padding-bottom: 1.2em; }
 .gr-acc__list { grid-column: 1 / span 9; list-style: none; padding: 0 0 var(--space-l) !important; }
 .gr-acc__list li { position: relative; margin-bottom: .36em; padding-left: 1.65em; }
