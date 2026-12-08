@@ -14,7 +14,7 @@
  * no redraw per scroll frame, no lag, no jump. They are only redrawn when the band needs to move.
  * Older spots fade out: 20s after a spot stops growing it fades away over 2.5s, with its line.
  * The "Delete heatmap" button (left of Contact in the header; bottom left on phones; shown while there are spots)
- * clears them at once. Off under prefers-reduced-motion (like the cursors).
+ * clears them at once. Currently hidden: set SHOW_CLEAR to true to bring it back. Off under prefers-reduced-motion (like the cursors).
  */
 ( function () {
 	if ( ! document.elementFromPoint || ! window.requestAnimationFrame ) return;
@@ -28,6 +28,7 @@
 	var FADE_AFTER = 20000, AGE_FADE = 2500;   // older spots: 20s after they stop growing, fade out over 2.5s
 	var HOLD_MS = 300, TAP_PX = 10;            // touch: a press longer than 300ms without moving 10px is a hold
 	var HOLD_FULL = 3000, HOLD_BASE = 35;      // a held hotspot starts ~70px wide (visible around the fingertip), full after 3s
+	var SHOW_CLEAR = false;                    // "Delete heatmap" button: hidden (user, 2026-12-08); spots fade out by themselves. true brings it back.
 	var BAND = 400;                            // px drawn above and below the viewport, so the band can scroll a while before a redraw
 
 	var canvas = document.createElement( 'canvas' );
@@ -69,6 +70,12 @@
 	function start() {
 		document.body.appendChild( heat );
 		document.body.appendChild( canvas );
+		if ( SHOW_CLEAR ) addClearButton();
+		window.addEventListener( 'scroll', onScroll, { passive: true } );
+		window.addEventListener( 'resize', function () { bandTop = -1; kick(); } );
+		if ( MOUSE ) trackMouse(); else trackTouch();
+	}
+	function addClearButton() {
 		btn = document.createElement( 'p' );
 		btn.className = 'gr-heat-clear';
 		btn.innerHTML = '<button type="button">Delete heatmap</button>';
@@ -90,9 +97,6 @@
 		}
 		place();
 		if ( phone.addEventListener ) phone.addEventListener( 'change', place );
-		window.addEventListener( 'scroll', onScroll, { passive: true } );
-		window.addEventListener( 'resize', function () { bandTop = -1; kick(); } );
-		if ( MOUSE ) trackMouse(); else trackTouch();
 	}
 	// Begin after the page has faded in, so nothing appears on top of the intro.
 	if ( window.__grReady ) start(); else window.addEventListener( 'gr:ready', start, { once: true } );
@@ -109,7 +113,7 @@
 		var s = { px: x + window.scrollX, py: y + window.scrollY, born: now, start: now - already, ms: already, live: true, gone: 0,
 			min: opts.min !== undefined ? opts.min : MOUSE_MS, full: opts.full || FULL_MS, base: opts.base || HALO };
 		spots.push( s );
-		btn.classList.add( 'is-on' );
+		if ( btn ) btn.classList.add( 'is-on' );
 		kick();
 		return s;
 	}
