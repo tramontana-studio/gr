@@ -162,6 +162,13 @@
 		window.addEventListener( 'load', queue );
 		queue();
 
+		/* ---------- A click on a tile's picture opens its case, like the title link (a drag never counts: the slider swallows that click) ---------- */
+		slider.addEventListener( 'click', function ( e ) {
+			if ( e.defaultPrevented || ! e.target.closest || e.target.closest( 'a, button' ) ) return;
+			var m = e.target.closest( '.gr-tile__media' ), a = m && m.closest( '.gr-tile' ).querySelector( '.gr-tile__title a' );
+			if ( a && a.getAttribute( 'href' ) && a.getAttribute( 'href' ) !== '#' ) window.location.href = a.href;
+		} );
+
 		/* ---------- ROLF BENZ tile: the spec card types out fast (all lines in parallel) at the start of the sequence ----------
 		   Per-character <tspan>s are hidden through their fill (works in every browser) and shown by timers. */
 		( function () {

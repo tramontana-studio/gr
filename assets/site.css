@@ -58,7 +58,7 @@ html.gr-fonts-pending body { opacity: 0; }
 .gr-wipe--white { background: #fff; z-index: 86; }
 html.gr-arriving::after { content: ""; position: fixed; inset: 0; z-index: 86; background: #fff; }   /* covers the new page from the first paint */
 html.gr-arriving body { opacity: 1; transition: none; }   /* no fade-in under the circle: the circle is the reveal */
-body { margin: 0; -webkit-font-smoothing: antialiased; font-size: var(--t-body); line-height: var(--lh-text); }
+body { margin: 0; -webkit-font-smoothing: antialiased; font-size: var(--t-body); font-weight: 500; line-height: var(--lh-text); }   /* sans text one step up (Switzer is variable) */
 .wp-site-blocks { padding: 0; }
 .gr-main p, .gr-main ul { margin: 0; }
 a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
@@ -322,7 +322,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 }
 .gr-js [data-reveal].is-in {
 	opacity: 1; transform: none; filter: none;   /* no filter at rest: no extra layer to paint */
-	transition: opacity .65s var(--gr-ease), transform .7s var(--gr-ease), filter .65s var(--gr-ease);   /* entering: staggered */
+	transition: opacity .85s var(--gr-ease), transform .9s var(--gr-ease), filter .85s var(--gr-ease);   /* entering: staggered, ~25% slower */
 	transition-delay: var(--gr-delay, 0s);
 }
 
@@ -344,14 +344,14 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 }
 .gr-js .is-in .gr-w {
 	opacity: 1; transform: none; filter: none;
-	transition: opacity .6s var(--gr-ease), transform .65s var(--gr-ease), filter .6s var(--gr-ease);
-	transition-delay: calc(.1s + min(var(--i), 70) * 14ms);
+	transition: opacity .78s var(--gr-ease), transform .82s var(--gr-ease), filter .78s var(--gr-ease);
+	transition-delay: calc(.1s + min(var(--i), 70) * 18ms);
 }
 /* Contact links: the underline draws in after their words */
 .gr-js [data-words]:not(.is-in) a { background-size: 0 .06em; }
 .gr-js [data-words].is-in a {
-	transition: background-size .6s var(--gr-ease);
-	transition-delay: calc(.7s + min(var(--gr-ul, 0), 70) * 14ms);   /* last word's start (.1s + i*14ms) + its .6s blur-in */
+	transition: background-size .78s var(--gr-ease);
+	transition-delay: calc(.9s + min(var(--gr-ul, 0), 70) * 18ms);   /* last word's start (.1s + i*18ms) + its .78s blur-in */
 }
 
 /* Photo panel cursor */
@@ -450,16 +450,16 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 
 /* Babor tile: layered SVG (inc/tile-babor.php). The photo drifts across the wide shot; the three buttons pop in, then each reacts. */
 .gr-bb { width: 100%; height: 100%; }
-.gr-bb__photo { transform-origin: 500px 625px; transition: transform 2s var(--gr-ease); }   /* zoom from the centre; same transition in and out, so hover and leave mirror each other */
+.gr-bb__photo { transform-origin: 500px 625px; transition: transform 2.4s cubic-bezier(.45, .05, .25, 1); }   /* zoom from the centre; same transition in and out, so hover and leave mirror each other */
 .gr-bb text { fill: #111; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .gr-bb__card { opacity: 0; }
 .gr-bb__pop, .gr-bb__prod, .gr-bb__star, .gr-bb__line { transform-box: fill-box; transform-origin: center; }
 @keyframes gr-bb-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
 @media (hover: hover) and (pointer: fine) {
-	.gr-tile:hover .gr-bb__photo { transform: scale(1.06); }
+	.gr-tile:hover .gr-bb__photo { transform: scale(1.1); }
 }
 @media (max-width: 767px) {
-	.gr-tile.is-center .gr-bb__photo { transform: scale(1.06); }
+	.gr-tile.is-center .gr-bb__photo { transform: scale(1.1); }
 }
 @keyframes gr-bb-away { to { opacity: 0; transform: scale(.4); } }
 @keyframes gr-bb-photo { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
@@ -555,3 +555,6 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 /* Animated tiles: while the artwork is reset after a leave, nothing may transition or animate */
 .gr-hb.gr-reset, .gr-hb.gr-reset *, .gr-bb.gr-reset, .gr-bb.gr-reset * { transition: none !important; animation: none !important; }
 
+
+/* Babor: one smooth zoom (the photo, from the centre); the tile-wide hover zoom would stack a second, abrupt one on top */
+.gr-tile:hover .gr-tile__media > svg.gr-bb { transform: none; }
