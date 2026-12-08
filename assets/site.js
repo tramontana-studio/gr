@@ -1,3 +1,28 @@
+/* Slide photos load lazily: the first slide ships in the page, the others (<image data-gr-src>) are fetched
+   when their tile is about to scroll into view, or a couple of seconds after the page has loaded. */
+( function () {
+	var imgs = [].slice.call( document.querySelectorAll( 'image[data-gr-src]' ) );
+	if ( ! imgs.length ) return;
+	function load( im ) {
+		var src = im.getAttribute( 'data-gr-src' );
+		if ( ! src ) return;
+		im.removeAttribute( 'data-gr-src' );
+		im.setAttribute( 'href', src );
+	}
+	function all() { imgs.forEach( load ); }
+	if ( ! ( 'IntersectionObserver' in window ) ) { all(); return; }
+	var io = new IntersectionObserver( function ( entries ) {
+		entries.forEach( function ( en ) {
+			if ( ! en.isIntersecting ) return;
+			io.unobserve( en.target );
+			en.target.querySelectorAll( 'image[data-gr-src]' ).forEach( load );
+		} );
+	}, { rootMargin: '0px 60% 0px 60%' } );
+	imgs.forEach( function ( im ) { var t = im.closest( '.gr-tile' ); if ( t ) io.observe( t ); else load( im ); } );
+	function later() { setTimeout( all, 2500 ); }
+	if ( document.readyState === 'complete' ) later(); else window.addEventListener( 'load', later, { once: true } );
+}() );
+
 /* Works slider: eased arrows, wheel, drag and snapping. Touch keeps native scrolling. */
 ( function () {
 	var fine = window.matchMedia( '(pointer: fine)' ).matches;
