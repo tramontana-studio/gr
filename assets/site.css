@@ -149,8 +149,8 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-acc[open] summary::before { transform: rotate(45deg); }
 .gr-acc[open] summary::after { transform: rotate(135deg); }   /* open: + turns into x */
 .gr-acc__desc, .gr-acc__list { font-size: var(--t-body); line-height: var(--lh-text); }
-.gr-acc__desc { grid-column: 1 / span 9; padding-bottom: 1.2em; }
-.gr-acc__list { grid-column: 1 / span 9; list-style: none; padding: 0 0 var(--space-l) !important; }
+.gr-acc__desc { grid-column: 1 / span 6; padding-bottom: 1.2em; }   /* desktop: half the page, 6 of 12 columns */
+.gr-acc__list { grid-column: 1 / span 6; list-style: none; padding: 0 0 var(--space-l) !important; }
 .gr-acc__list li { position: relative; margin-bottom: .36em; padding-left: 1.65em; }
 .gr-acc__list li::before { position: absolute; left: 0; top: .25em; width: 1em; height: 1em; }   /* arrow flush with the paragraph, centred on the first line */
 
@@ -176,6 +176,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 	background: url("images/portrait.jpg") 51% 10% / cover no-repeat;   /* keeps the head in frame when cropped */
 }
 .gr-about__text { grid-column: 1 / span 8; padding-inline-start: var(--gr-gutter); margin-bottom: -0.155em !important; /* trims the line-height space under the last line (Switzer) */ color: #fff; font-size: var(--t-lead); line-height: var(--lh-text); }
+@media (min-width: 1025px) { .gr-about__text { grid-column: 1 / span 6; font-size: min(36.5px, 2.6vw); line-height: 1.3; } }   /* desktop: larger statement, as in the design */
 
 /* Contact */
 .gr-contact .gr-section-label { margin-top: 30px; }
@@ -220,9 +221,9 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 		padding-inline: var(--gr-gutter) calc((100vw - var(--gr-tw)) / 2); scroll-padding-inline: var(--gr-gutter);   /* first tile rests on the left margin; the last one can still reach the middle */
 	}
 	.gr-tile { flex-basis: var(--gr-tw); scroll-snap-align: center; scroll-snap-stop: always; }   /* the side padding shrinks the container, so the original width is set explicitly */
-	.gr-tile__media img, .gr-tile__media svg { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
+	.gr-tile__media img, .gr-tile__media > svg { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
 	.gr-tile:first-child { scroll-snap-align: start; }
-	.gr-tile.is-center .gr-tile__media img, .gr-tile.is-center .gr-tile__media svg { filter: grayscale(0); }
+	.gr-tile.is-center .gr-tile__media img, .gr-tile.is-center .gr-tile__media > svg { filter: grayscale(0); }
 	.gr-intro__text { grid-column: 1 / -1; }
 	.gr-contact__grid { padding-top: 60px; padding-bottom: 120px; }
 	.gr-contact__left { display: contents; }
@@ -293,11 +294,11 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-slider .gr-tile { translate: var(--gr-drift, 0px) 0; }   /* the mouse drift (motion.js); the reveal keeps using transform */
 /* Project thumbnails: cover-cropped to the 4:5 tile; the tile never changes size */
 .gr-tile__media { overflow: hidden; }
-.gr-tile__media img, .gr-tile__media svg { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+.gr-tile__media img, .gr-tile__media > svg { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
 /* Mouse: greyscale at rest, colour on hover. Touch has no hover, so the images stay in colour there. */
 @media (hover: hover) and (pointer: fine) {
-	.gr-tile__media img, .gr-tile__media svg { filter: grayscale(1); transition: filter var(--gr-slow) var(--gr-ease), transform 1.2s var(--gr-ease); }
-	.gr-tile:hover .gr-tile__media img, .gr-tile:hover .gr-tile__media svg { filter: grayscale(0); transform: scale(1.05); }   /* slight zoom, clipped by the tile (overflow hidden) so the tile never resizes */
+	.gr-tile__media img, .gr-tile__media > svg { filter: grayscale(1); transition: filter var(--gr-slow) var(--gr-ease), transform 1.2s var(--gr-ease); }
+	.gr-tile:hover .gr-tile__media img, .gr-tile:hover .gr-tile__media > svg { filter: grayscale(0); transform: scale(1.05); }   /* slight zoom, clipped by the tile (overflow hidden) so the tile never resizes */
 }
 
 /* Accordion */
@@ -415,47 +416,31 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-hb__line { fill: none; stroke: #bda0ec; stroke-width: 3; }
 .gr-hb__fill { fill: #bda0ec; transform-box: fill-box; transform-origin: center; transform: scale(0); }
 .gr-hb__pill text { fill: #bda0ec; }
-.gr-hb__burst { transform-origin: 757px 118px; animation: gr-hb-spin 40s linear infinite; animation-play-state: paused; }
-.gr-hb__photo { transform-origin: 343px 520px; transition: transform 1.6s var(--gr-ease); }
+.gr-hb__burst { transform-origin: 757px -32px; animation: gr-hb-spin 40s linear infinite; animation-play-state: paused; }
+.gr-hb__photo { transform-origin: 343px 370px; transition: transform 1.6s var(--gr-ease); }
 .gr-hb__msg, .gr-hb__dot, .gr-hb__pill { transform-box: fill-box; transform-origin: center; }
 @keyframes gr-hb-spin { to { transform: rotate(360deg); } }
 @keyframes gr-hb-in { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }
-@keyframes gr-hb-bump { 35% { transform: scale(1.08); } }
 @keyframes gr-hb-pulse { 50% { transform: scale(1.3); } }
-@keyframes gr-hb-pick-r { to { transform: scale(1); } }
-@keyframes gr-hb-pick-t { to { fill: #0c1236; } }
 @keyframes gr-hb-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes gr-hb-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gr-hb-stroke { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes gr-hb-fill { from { opacity: 0; } to { opacity: 1; } }
+/* Messaging-app stack: each new message appears at the same spot and slides the earlier ones up (eased). */
+@keyframes gr-hb-stack {
+	0%, 25% { transform: translateY(80px); animation-timing-function: cubic-bezier(.3, 0, .15, 1); }
+	41.7%, 58.3% { transform: translateY(-60px); animation-timing-function: cubic-bezier(.3, 0, .15, 1); }
+	72.9%, 75% { transform: translateY(-170px); animation-timing-function: cubic-bezier(.3, 0, .15, 1); }
+	87.5%, 100% { transform: translateY(-264px); }
+}
+.gr-hb__stack { transform: translateY(-264px); }
+.gr-hb__logo path { opacity: 0; }
+.gr-hb__logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
 @media (hover: hover) and (pointer: fine) {
-	.gr-tile:hover .gr-hb__burst { animation-play-state: running; }
 	.gr-tile:hover .gr-hb__photo { transform: scale(1.1) rotate(-4deg); }
-	.gr-tile:hover .gr-hb__msg, .gr-tile:hover .gr-hb__dot, .gr-tile:hover .gr-hb__pill { animation: gr-hb-in .45s var(--gr-ease) both; }
-	.gr-tile:hover .gr-hb__dot--1 { animation: gr-hb-pop .3s var(--gr-ease) .05s both, gr-hb-pulse 2.2s ease-in-out 1s infinite; }
-	.gr-tile:hover .gr-hb__msg--1 { animation-delay: .25s; transform-origin: 100% 100%; }
-	.gr-tile:hover .gr-hb__dot--2 { animation: gr-hb-pop .3s var(--gr-ease) .75s both, gr-hb-pulse 2.2s ease-in-out 1.6s infinite; }
-	.gr-tile:hover .gr-hb__msg--2 { animation-delay: .95s; transform-origin: 0 100%; }
-	.gr-tile:hover .gr-hb__pill { animation-delay: calc(1.45s + var(--i) * .09s); }
-	.gr-tile:hover .gr-hb__pill--1 { animation: gr-hb-in .45s var(--gr-ease) both, gr-hb-bump .7s cubic-bezier(.3, 0, .2, 1) 2.3s; animation-delay: calc(1.45s + var(--i) * .09s), 2.3s; }
-	.gr-tile:hover .gr-hb__pill--1 .gr-hb__fill { animation: gr-hb-pick-r .8s cubic-bezier(.22, 1.25, .36, 1) 2.3s forwards; }
-	.gr-tile:hover .gr-hb__pill--1 text { animation: gr-hb-pick-t .4s ease-in-out 2.42s forwards; }
-	.gr-tile:hover .gr-hb__pill--4 { animation: gr-hb-in .45s var(--gr-ease) both, gr-hb-bump .7s cubic-bezier(.3, 0, .2, 1) 3.1s; animation-delay: calc(1.45s + var(--i) * .09s), 3.1s; }
-	.gr-tile:hover .gr-hb__pill--4 .gr-hb__fill { animation: gr-hb-pick-r .8s cubic-bezier(.22, 1.25, .36, 1) 3.1s forwards; }
-	.gr-tile:hover .gr-hb__pill--4 text { animation: gr-hb-pick-t .4s ease-in-out 3.22s forwards; }
 }
 @media (max-width: 767px) {
-	.gr-tile.is-center .gr-hb__burst { animation-play-state: running; }
 	.gr-tile.is-center .gr-hb__photo { transform: scale(1.1) rotate(-4deg); }
-	.gr-tile.is-center .gr-hb__msg, .gr-tile.is-center .gr-hb__dot, .gr-tile.is-center .gr-hb__pill { animation: gr-hb-in .45s var(--gr-ease) both; }
-	.gr-tile.is-center .gr-hb__dot--1 { animation: gr-hb-pop .3s var(--gr-ease) .05s both, gr-hb-pulse 2.2s ease-in-out 1s infinite; }
-	.gr-tile.is-center .gr-hb__msg--1 { animation-delay: .25s; transform-origin: 100% 100%; }
-	.gr-tile.is-center .gr-hb__dot--2 { animation: gr-hb-pop .3s var(--gr-ease) .75s both, gr-hb-pulse 2.2s ease-in-out 1.6s infinite; }
-	.gr-tile.is-center .gr-hb__msg--2 { animation-delay: .95s; transform-origin: 0 100%; }
-	.gr-tile.is-center .gr-hb__pill { animation-delay: calc(1.45s + var(--i) * .09s); }
-	.gr-tile.is-center .gr-hb__pill--1 { animation: gr-hb-in .45s var(--gr-ease) both, gr-hb-bump .7s cubic-bezier(.3, 0, .2, 1) 2.3s; animation-delay: calc(1.45s + var(--i) * .09s), 2.3s; }
-	.gr-tile.is-center .gr-hb__pill--1 .gr-hb__fill { animation: gr-hb-pick-r .8s cubic-bezier(.22, 1.25, .36, 1) 2.3s forwards; }
-	.gr-tile.is-center .gr-hb__pill--1 text { animation: gr-hb-pick-t .4s ease-in-out 2.42s forwards; }
-	.gr-tile.is-center .gr-hb__pill--4 { animation: gr-hb-in .45s var(--gr-ease) both, gr-hb-bump .7s cubic-bezier(.3, 0, .2, 1) 3.1s; animation-delay: calc(1.45s + var(--i) * .09s), 3.1s; }
-	.gr-tile.is-center .gr-hb__pill--4 .gr-hb__fill { animation: gr-hb-pick-r .8s cubic-bezier(.22, 1.25, .36, 1) 3.1s forwards; }
-	.gr-tile.is-center .gr-hb__pill--4 text { animation: gr-hb-pick-t .4s ease-in-out 3.22s forwards; }
 }
 @media (prefers-reduced-motion: reduce) { .gr-hb *, .gr-hb { animation: none !important; transition: none !important; } }
 
@@ -463,3 +448,92 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 @media (min-width: 1025px) {
 	.gr-tile { flex-basis: min(calc(var(--tile-span) * (100cqw - (var(--grid-cols) - 1) * var(--grid-gutter)) / var(--grid-cols) + (var(--tile-span) - 1) * var(--grid-gutter)), 480px); }
 }
+
+/* Babor tile: layered SVG (inc/tile-babor.php). The photo drifts across the wide shot; the three buttons pop in, then each reacts. */
+.gr-bb { width: 100%; height: 100%; }
+.gr-bb__photo { transform-origin: 500px 625px; transition: transform 1.2s var(--gr-ease); }
+.gr-bb text { fill: #111; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.gr-bb__card { opacity: 0; }
+.gr-bb__pop, .gr-bb__prod, .gr-bb__star, .gr-bb__line { transform-box: fill-box; transform-origin: center; }
+@keyframes gr-bb-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile:hover .gr-bb__photo { transform: translate(-170px, 0) scale(1.06); transition-duration: 7s; transition-timing-function: cubic-bezier(.3, 0, .2, 1); }
+}
+@media (max-width: 767px) {
+	.gr-tile.is-center .gr-bb__photo { transform: translate(-170px, 0) scale(1.06); transition-duration: 7s; transition-timing-function: cubic-bezier(.3, 0, .2, 1); }
+}
+@keyframes gr-bb-away { to { opacity: 0; transform: scale(.4); } }
+@keyframes gr-bb-photo { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
+@keyframes gr-bb-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes gr-bb-star { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes gr-bb-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gr-bb-stroke { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes gr-bb-lfill { from { opacity: 0; } to { opacity: 1; } }
+.gr-bb__logo path { opacity: 0; }
+.gr-bb__logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+@media (hover: hover) and (pointer: fine) {
+}
+@media (max-width: 767px) {
+}
+@media (prefers-reduced-motion: reduce) { .gr-bb *, .gr-bb { animation: none !important; transition: none !important; } }
+
+/* ROLF BENZ web tile: layered SVG (inc/tile-rolf-benz-web.php). The photo drifts slowly; the spec card's lines draw, then its text is typed out character by character. */
+.gr-rb { width: 100%; height: 100%; }
+.gr-rb__photo { transform-origin: 500px 625px; transition: transform 1.2s var(--gr-ease); }
+.gr-rb__line { transform-box: fill-box; }
+.gr-rb text { fill: #fff; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 19.4px; }
+@keyframes gr-rb-draw-x { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gr-rb-draw-y { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gr-rb-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gr-rb-stroke { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes gr-rb-fill { from { opacity: 0; } to { opacity: 1; } }
+.gr-rb__ch.on, .gr-rb:not(.is-typing) .gr-rb__ch { fill: #fff; }
+.gr-rb.is-typing .gr-rb__ch:not(.on) { fill: transparent; }
+.gr-rb__logo path { opacity: 0; }
+.gr-rb__logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile:hover .gr-rb__photo { transform: translate(-190px, 0); transition-duration: 7s; transition-timing-function: cubic-bezier(.3, 0, .2, 1); }
+	.gr-tile:hover .gr-rb__line--rule { animation: gr-rb-draw-x .25s cubic-bezier(.65, 0, .2, 1) .02s both; }
+	.gr-tile:hover .gr-rb__line--divider { animation: gr-rb-draw-y .15s cubic-bezier(.65, 0, .2, 1) .15s both; }
+	.gr-tile:hover .gr-rb__cardin { animation: gr-rb-out .35s ease 2.6s both; }
+	.gr-tile:hover .gr-rb__logo-line { animation: gr-rb-stroke 1.9s cubic-bezier(.45, 0, .25, 1) 3.0s both; }
+	.gr-tile:hover .gr-rb__logo-fill { animation: gr-rb-fill .35s ease-out 3.7s both; }
+}
+@media (max-width: 767px) {
+	.gr-tile.is-center .gr-rb__photo { transform: translate(-190px, 0); transition-duration: 7s; transition-timing-function: cubic-bezier(.3, 0, .2, 1); }
+	.gr-tile.is-center .gr-rb__line--rule { animation: gr-rb-draw-x .25s cubic-bezier(.65, 0, .2, 1) .02s both; }
+	.gr-tile.is-center .gr-rb__line--divider { animation: gr-rb-draw-y .15s cubic-bezier(.65, 0, .2, 1) .15s both; }
+	.gr-tile.is-center .gr-rb__cardin { animation: gr-rb-out .35s ease 2.6s both; }
+	.gr-tile.is-center .gr-rb__logo-line { animation: gr-rb-stroke 1.9s cubic-bezier(.45, 0, .25, 1) 3.0s both; }
+	.gr-tile.is-center .gr-rb__logo-fill { animation: gr-rb-fill .35s ease-out 3.7s both; }
+}
+@media (prefers-reduced-motion: reduce) { .gr-rb *, .gr-rb { animation: none !important; transition: none !important; } }
+
+/* Handelsblatt and Babor tile animations run while the tile has .is-active (set by site.js on hover / when centred on phones). On leave the animation freezes and the resting artwork crossfades in over it (site.js). */
+@keyframes gr-bb-cardon { from { opacity: 0; } to { opacity: 1; } }
+.gr-tile.is-active .gr-hb__burst { animation-play-state: running; }
+.gr-tile.is-active .gr-hb__stack { animation: gr-hb-stack 2.4s both; }
+.gr-tile.is-active .gr-hb__msg, .gr-tile.is-active .gr-hb__dot, .gr-tile.is-active .gr-hb__pill { animation: gr-hb-in .3s var(--gr-ease) both; }
+.gr-tile.is-active .gr-hb__dot--1 { animation: gr-hb-pop .2s var(--gr-ease) .05s both; }
+.gr-tile.is-active .gr-hb__msg--1 { animation-delay: .2s; transform-origin: 100% 100%; }
+.gr-tile.is-active .gr-hb__dot--2 { animation: gr-hb-pop .2s var(--gr-ease) .75s both; }
+.gr-tile.is-active .gr-hb__msg--2 { animation-delay: .9s; transform-origin: 0 100%; }
+.gr-tile.is-active .gr-hb__pill { animation-delay: calc(1.45s + var(--i) * .06s); }
+.gr-tile.is-active .gr-hb__pill--3, .gr-tile.is-active .gr-hb__pill--4 { animation-delay: calc(1.8s + var(--i) * .06s); }
+.gr-tile.is-active .gr-hb__chat { animation: gr-hb-out .4s ease 2.5s both; }
+.gr-tile.is-active .gr-hb__logo-line { animation: gr-hb-stroke 2.1s cubic-bezier(.45, 0, .25, 1) 2.9s both; }
+.gr-tile.is-active .gr-hb__logo-fill { animation: gr-hb-fill .35s ease-out 3.7s both; }
+.gr-tile.is-active .gr-bb__card { animation: gr-bb-cardon .3s ease .85s both; }
+.gr-tile.is-active .gr-bb__iconpop { animation: gr-bb-away .35s ease both; }
+.gr-tile.is-active .gr-bb__prod { animation: gr-bb-photo .7s cubic-bezier(.22, .9, .3, 1) .9s both; }
+.gr-tile.is-active .gr-bb__bagbtn .gr-bb__pop { animation: gr-bb-pop .55s cubic-bezier(.34, 1.56, .64, 1) 1.3s both; }
+.gr-tile.is-active .gr-bb__line { animation: gr-bb-rise .45s var(--gr-ease) both; }
+.gr-tile.is-active .gr-bb__line--cat { animation-delay: 1.15s; }
+.gr-tile.is-active .gr-bb__line--title { animation-delay: 1.25s; }
+.gr-tile.is-active .gr-bb__line--d1 { animation-delay: 1.35s; }
+.gr-tile.is-active .gr-bb__line--d2 { animation-delay: 1.45s; }
+.gr-tile.is-active .gr-bb__line--price { animation-delay: 2.2s; }
+.gr-tile.is-active .gr-bb__star { animation: gr-bb-star .4s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: calc(1.7s + var(--i) * .1s); }
+.gr-tile.is-active .gr-bb__btns { animation: gr-bb-out .4s ease 3.2s both; }
+.gr-tile.is-active .gr-bb__logo-line { animation: gr-bb-stroke 1.9s cubic-bezier(.45, 0, .25, 1) 3.6s both; }
+.gr-tile.is-active .gr-bb__logo-fill { animation: gr-bb-lfill .35s ease-out 4.3s both; }

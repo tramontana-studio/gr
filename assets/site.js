@@ -139,11 +139,141 @@
 				if ( d < bd ) { bd = d; best = t; }
 			} );
 			tiles.forEach( function ( t ) { t.classList.toggle( 'is-center', phone.matches && t === best ); } );
+			/* .is-live starts a tile's animation: centred, the slider on screen, and the swipe settled. It drops as soon as another tile takes the centre. */
+			if ( best !== live ) live = null;
+			if ( ! live && phone.matches && seen && still ) live = best;
+			if ( ! phone.matches || ! seen ) live = null;
+			tiles.forEach( function ( t ) { t.classList.toggle( 'is-live', t === live ); } );
 		}
 		function queue() { if ( ! cRaf ) cRaf = requestAnimationFrame( centre ); }
-		slider.addEventListener( 'scroll', queue, { passive: true } );
+		var live = null, seen = ! ( 'IntersectionObserver' in window ), still = true, sTimer = 0, touching = false;
+		function swipeDone() { clearTimeout( sTimer ); if ( touching ) return; still = true; queue(); }
+		function wait() { still = false; clearTimeout( sTimer ); sTimer = setTimeout( swipeDone, 160 ); queue(); }
+		slider.addEventListener( 'scroll', wait, { passive: true } );
+		slider.addEventListener( 'scrollend', swipeDone );
+		slider.addEventListener( 'touchstart', function () { touching = true; }, { passive: true } );
+		[ 'touchend', 'touchcancel' ].forEach( function ( n ) { slider.addEventListener( n, function () { touching = false; if ( ! still ) wait(); }, { passive: true } ); } );
+		if ( ! seen ) new IntersectionObserver( function ( es ) {
+			var r = es[ es.length - 1 ].intersectionRatio;
+			seen = r >= .6 ? true : r < .3 ? false : seen;   /* a little hysteresis so it doesn't flicker at the edge */
+			queue();
+		}, { threshold: [ 0, .3, .6, 1 ] } ).observe( slider );
 		window.addEventListener( 'resize', queue );
 		window.addEventListener( 'load', queue );
 		queue();
+
+		/* ---------- ROLF BENZ tile: type the spec card out character by character (all lines in parallel) ----------
+		   Per-character <tspan>s are hidden through their fill (works in every browser, unlike animating tspan opacity) and shown by timers. */
+		( function () {
+			var tile = null, timers = [];
+			slider.querySelectorAll( '.gr-rb' ).forEach( function ( svg ) { tile = svg.closest( '.gr-tile' ); } );
+			if ( ! tile ) return;
+			var svg = tile.querySelector( '.gr-rb' ), rows = svg.querySelectorAll( 'text' ), active = false, STEP = 50, START = 400;
+			function stop() { timers.forEach( clearTimeout ); timers = []; svg.classList.remove( 'is-typing' ); rows.forEach( function ( r ) { r.querySelectorAll( '.gr-rb__ch' ).forEach( function ( c ) { c.classList.remove( 'on' ); } ); } ); }
+			function start() {
+				stop();
+				svg.classList.add( 'is-typing' );
+				rows.forEach( function ( r ) {
+					r.querySelectorAll( '.gr-rb__ch' ).forEach( function ( c, i ) { timers.push( setTimeout( function () { c.classList.add( 'on' ); }, START + i * STEP ) ); } );
+				} );
+			}
+			function sync() {
+				var on = tile.classList.contains( 'is-center' ) && phone.matches || ( tile.matches( ':hover' ) && window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches );
+				if ( on && ! active ) { active = true; start(); } else if ( ! on && active ) { active = false; stop(); }
+			}
+			tile.addEventListener( 'mouseenter', sync );
+			tile.addEventListener( 'mouseleave', function () { setTimeout( sync, 0 ); } );
+			new MutationObserver( sync ).observe( tile, { attributes: true, attributeFilter: [ 'class' ] } );
+		}() );
+
+		/* ---------- Animated tiles (Handelsblatt, Babor) ----------
+		   .is-active on the tile runs its CSS animations (hover with a fine pointer, or centred on a phone).
+		   On leave the animation is frozen where it is and the resting state (a pristine copy of the artwork) fades in on top of it, then everything underneath is reset. */
+		( function () {
+			var fine = window.matchMedia( '(hover: hover) and (pointer: fine)' ), calm = window.matchMedia( '(prefers-reduced-motion: reduce)' );
+			function ease( t ) { return t < .5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2; }
+			function lerp( a, b, t ) { return a + ( b - a ) * t; }
+
+			/* Babor: the heart's circle grows into the product card (rect + heart tweened through attributes). */
+			function morph( svg ) {
+				var rect = svg.querySelector( '.gr-bb__morph' ), heart = svg.querySelector( '.gr-bb__hearticon' ), raf = 0, timer = 0, DELAY = 250, DUR = 900;
+				var F = { x: 442, y: 567, w: 116, h: 116, rx: 58, hx: 500, hy: 625, hs: .53 }, T = { x: 293.5, y: 257.5, w: 413, h: 735, rx: 4, hx: 628.8, hy: 325.4, hs: .35 };
+				function set( k ) {
+					rect.setAttribute( 'x', lerp( F.x, T.x, k ) ); rect.setAttribute( 'y', lerp( F.y, T.y, k ) );
+					rect.setAttribute( 'width', lerp( F.w, T.w, k ) ); rect.setAttribute( 'height', lerp( F.h, T.h, k ) ); rect.setAttribute( 'rx', lerp( F.rx, T.rx, k ) );
+					heart.setAttribute( 'transform', 'translate(' + lerp( F.hx, T.hx, k ) + ' ' + lerp( F.hy, T.hy, k ) + ') scale(' + lerp( F.hs, T.hs, k ) + ')' );
+				}
+				function stop() { clearTimeout( timer ); cancelAnimationFrame( raf ); }
+				return {
+					forward: function () {
+						stop();
+						timer = setTimeout( function () {
+							var t0 = performance.now();
+							( function step( now ) {
+								var k = Math.min( 1, ( now - t0 ) / DUR );
+								set( ease( k ) );
+								if ( k < 1 ) raf = requestAnimationFrame( step );
+							}( t0 ) );
+						}, DELAY );
+					},
+					freeze: stop,
+					reset: function () { stop(); set( 0 ); }
+				};
+			}
+
+			slider.querySelectorAll( '.gr-hb, .gr-bb' ).forEach( function ( svg ) {
+				var tile = svg.closest( '.gr-tile' ), pristine = svg.cloneNode( true ), frozen = [], copy = null, fade = null, active = false;
+				var extra = svg.classList.contains( 'gr-bb' ) ? morph( svg ) : null;
+				function want() { return tile.classList.contains( 'is-live' ) || ( tile.matches( ':hover' ) && fine.matches ); }
+				function cleanup() {   /* drop the frozen frame and the fading copy; the live artwork is back at rest */
+					if ( fade ) { fade.cancel(); fade = null; }
+					if ( copy ) { copy.remove(); copy = null; }
+					if ( svg.style.transform ) {   /* drop the held zoom instantly (the copy is already at rest), keep the colour -> grey transition */
+						svg.style.removeProperty( 'transform' ); svg.style.transition = 'filter var(--gr-slow) var(--gr-ease)';
+						setTimeout( function () { svg.style.removeProperty( 'transition' ); }, 50 );
+					}
+					svg.style.removeProperty( 'filter' );   /* colour -> grey settles with the normal CSS transition once the crossfade is over */
+					frozen.forEach( function ( c ) { c.cancel(); } ); frozen = [];
+					if ( extra ) extra.reset();
+				}
+				function enter() {
+					cleanup();
+					tile.classList.add( 'is-active' );
+					if ( extra ) extra.forward();
+				}
+				function leave() {
+					if ( extra ) extra.freeze();
+					if ( calm.matches || ! svg.getAnimations || ! svg.animate ) { tile.classList.remove( 'is-active' ); cleanup(); return; }
+					svg.getAnimations( { subtree: true } ).forEach( function ( a ) {   /* hold the current frame */
+						if ( a.animationName === undefined ) return;
+						var t = a.effect.getTiming();
+						if ( t.iterations === Infinity ) return;
+						var c = a.effect.target.animate( a.effect.getKeyframes(), t );
+						c.currentTime = a.currentTime; c.pause();
+						frozen.push( c );
+					} );
+					var tf = getComputedStyle( svg ).transform;
+					svg.style.transition = 'none'; svg.style.filter = 'none'; svg.style.transform = tf;   /* hold the hover look (colour + zoom) under the crossfade */
+					tile.classList.remove( 'is-active' );
+					copy = pristine.cloneNode( true );
+					copy.setAttribute( 'aria-hidden', 'true' );
+					var sr = svg.getBoundingClientRect();   /* overlay the live artwork exactly */
+					copy.style.cssText = 'filter:none;transition:none;';   /* before insertion, so it never starts out grey */
+					svg.parentNode.insertBefore( copy, svg.nextSibling );
+					var op = copy.offsetParent || svg.parentNode, pr = op.getBoundingClientRect();
+					copy.style.cssText = 'filter:none;transition:none;position:absolute;pointer-events:none;left:' + ( sr.left - pr.left - op.clientLeft ) + 'px;top:' + ( sr.top - pr.top - op.clientTop ) + 'px;width:' + sr.width + 'px;height:' + sr.height + 'px;';
+					var mine = copy;
+					fade = copy.animate( [ { opacity: 0, transform: tf === 'none' ? 'scale(1.015)' : tf }, { opacity: 1, transform: 'none' } ], { duration: 450, easing: 'cubic-bezier(.22, .9, .3, 1)', fill: 'both' } );
+					fade.onfinish = function () { if ( copy === mine ) { fade = null; cleanup(); } };
+				}
+				function sync() {
+					var on = want();
+					if ( on && ! active ) { active = true; enter(); } else if ( ! on && active ) { active = false; leave(); }
+				}
+				tile.addEventListener( 'mouseenter', sync );
+				tile.addEventListener( 'mouseleave', function () { setTimeout( sync, 0 ); } );
+				new MutationObserver( sync ).observe( tile, { attributes: true, attributeFilter: [ 'class' ] } );
+			} );
+		}() );
 	} );
 } )();
