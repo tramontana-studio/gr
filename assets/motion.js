@@ -234,12 +234,15 @@
 	}
 	var io = new IntersectionObserver( function ( entries ) {
 		entries.forEach( function ( en ) {
-			if ( en.isIntersecting ) { en.target.classList.add( 'is-in' ); return; }
+			// Slider tiles reveal together, driven by the vertical scroll only: a tile that is swiped in from the
+			// side is already revealed, so it never rises (28px) into place while the finger is on it.
+			var tiles = en.target.classList.contains( 'gr-tile' ) ? en.target.parentNode.querySelectorAll( '.gr-tile' ) : [ en.target ];
+			if ( en.isIntersecting ) { tiles.forEach( function ( t ) { t.classList.add( 'is-in' ); } ); return; }
 			// Reset only when the element leaves through the bottom (user scrolled up past it),
 			// so scrolling down again replays it. Elements above the viewport, or scrolled
 			// out sideways in the slider, stay revealed: scrolling up never replays.
 			var below = en.rootBounds && en.boundingClientRect.top >= en.rootBounds.bottom;
-			if ( below ) en.target.classList.remove( 'is-in' );
+			if ( below ) tiles.forEach( function ( t ) { t.classList.remove( 'is-in' ); } );
 		} );
 	}, { rootMargin: '0px 0px -8% 0px', threshold: 0 } );
 	// Start observing only once the page has faded in, so the first reveals don't play behind it.

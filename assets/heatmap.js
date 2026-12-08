@@ -7,7 +7,8 @@
  * difference blend of the cursors. Each new spot is joined to the previous one by a line that draws itself in.
  *   mouse: the pointer rests within 8px for 1s (moving, scrolling or leaving the window ends the spot; after a
  *          page scroll the mouse has to move, by any amount, before the next spot);
- *   touch: the same element sits in the middle of the screen for 2s without the page scrolling.
+ *   touch: touch and hold grows a hotspot under the finger (full after 3s); a quick tap leaves a small blue spot;
+ *          any finger movement (scrolling, swiping the slider) makes no spot.
  * Spots are pinned to the page: they scroll with it, but ignore the slider and the accordion.
  * Spots stay until the page is left. The "Delete heatmap" button (left of Contact in the header; bottom left on phones; shown once there is a spot) clears them. Off under prefers-reduced-motion (like the cursors).
  */
@@ -16,7 +17,8 @@
 	if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) return;
 
 	var MOUSE_MS = 1000, MOUSE_PX = 8;
-	var TOUCH_MS = 2000, TOUCH_PX = 24, TOUCH_TICK = 200;
+	var HOLD_MS = 300, TAP_PX = 10;        // touch: a press longer than 300ms without moving 10px is a hold
+	var HOLD_FULL = 3000, HOLD_BASE = 35;  // a held hotspot starts ~70px wide (visible around the fingertip), full after 3s
 	var FULL_MS = 30000;               // halo keeps growing and darkening for 30s on one spot
 	var DOT = 3, HALO = 18, HALO_GROW = 110, LINE_MS = 700, FADE_MS = 600;
 
@@ -90,11 +92,14 @@
 	/* ---------- Spots ---------- */
 	// Spots are pinned to the page: they scroll up and down with it, but stay put when the slider slides or
 	// the accordion opens (the user's choice).
-	function addSpot( x, y, already ) {
+	// opts: { min, full, base } override the mouse timing and start size (used by touch).
+	function addSpot( x, y, already, opts ) {
 		var el = document.elementFromPoint( x, y );
 		if ( el && el.closest( '#wpadminbar, .gr-heat-clear' ) ) return null;
 		var now = performance.now();
-		var s = { px: x + window.scrollX, py: y + window.scrollY, born: now, start: now - already, ms: already, live: true, gone: 0 };
+		opts = opts || {};
+		var s = { px: x + window.scrollX, py: y + window.scrollY, born: now, start: now - already, ms: already, live: true, gone: 0,
+			min: opts.min !== undefined ? opts.min : MOUSE_MS, full: opts.full || FULL_MS, base: opts.base || HALO };
 		spots.push( s );
 		btn.classList.add( 'is-on' );
 		kick();
@@ -154,9 +159,9 @@
 			if ( s.live || s.gone ) busy = true;
 			if ( ! p || p.y < -80 || p.y > vh + 80 ) continue;
 			var ms = s.live ? now - s.start : s.ms;
-			var g = Math.sqrt( Math.min( 1, Math.max( 0, ( ms - MOUSE_MS ) / ( FULL_MS - MOUSE_MS ) ) ) );
+			var g = Math.sqrt( Math.min( 1, Math.max( 0, ( ms - s.min ) / ( s.full - s.min ) ) ) );
 			var appear = ease( Math.min( 1, ( now - s.born ) / 400 ) ), f = fadeOf( s );
-			var R = ( HALO + HALO_GROW * g ) * ( 0.6 + 0.4 * appear );
+			var R = ( s.base + HALO_GROW * g ) * ( 0.6 + 0.4 * appear );
 			// Peak intensity: ~0.3 (blue) for a fresh spot, up to 1 (red centre) after a long stay.
 			hctx.globalAlpha = ( 0.3 + 0.7 * g ) * appear * f;
 			hctx.drawImage( haloImg, p.x - R, p.y - R, R * 2, R * 2 );
@@ -223,24 +228,39 @@
 		document.addEventListener( 'visibilitychange', function () { if ( document.hidden ) end(); } );
 	}
 
-	/* ---------- Touch: the same element stays in the middle of the screen ---------- */
+	/* ---------- Touch: hold to grow a hotspot, tap for a small one ---------- */
 	function trackTouch() {
-		var el = null, first = 0, sx = 0, sy = 0, cur = null, touching = false;
-		function end() { freeze( cur ); cur = null; el = null; }
-		document.addEventListener( 'touchstart', function () { touching = true; }, { passive: true } );
-		document.addEventListener( 'touchend', function () { touching = false; }, { passive: true } );
-		setInterval( function () {
-			if ( document.hidden || touching ) { end(); return; }
-			var cx = window.innerWidth / 2, cy = window.innerHeight / 2, now = performance.now();
-			var hit = document.elementFromPoint( cx, cy ), x = window.scrollX, y = window.scrollY;
-			if ( hit === canvas ) return;
-			if ( ! hit || hit !== el || Math.abs( y - sy ) > TOUCH_PX || Math.abs( x - sx ) > TOUCH_PX ) {
-				end();
-				el = hit; first = now; sx = x; sy = y;
-				return;
+		var x0 = 0, y0 = 0, t0 = 0, holdT = 0, cur = null, pressing = false;
+		// Long-pressing a link or image would open the phone's own menu (preview, save image) and select text;
+		// switched off on touch screens so the hold can grow its hotspot. A normal tap still follows links.
+		document.documentElement.classList.add( 'gr-heat-touch' );
+		document.addEventListener( 'contextmenu', function ( e ) { if ( pressing || cur ) e.preventDefault(); } );
+		function cancel() { clearTimeout( holdT ); holdT = 0; freeze( cur ); cur = null; pressing = false; }
+		document.addEventListener( 'touchstart', function ( e ) {
+			cancel();
+			if ( e.touches.length !== 1 || e.target.closest( '.gr-heat-clear, #wpadminbar' ) ) return;
+			var t = e.touches[ 0 ];
+			x0 = t.clientX; y0 = t.clientY; t0 = performance.now(); pressing = true;
+			holdT = setTimeout( function () {
+				holdT = 0;
+				cur = addSpot( x0, y0, 0, { min: 0, full: HOLD_FULL, base: HOLD_BASE } );
+			}, HOLD_MS );
+		}, { passive: true } );
+		document.addEventListener( 'touchmove', function ( e ) {
+			if ( ! pressing ) return;
+			var t = e.touches[ 0 ];
+			if ( Math.abs( t.clientX - x0 ) > TAP_PX || Math.abs( t.clientY - y0 ) > TAP_PX ) cancel();   // a scroll or swipe
+		}, { passive: true } );
+		document.addEventListener( 'touchend', function () {
+			if ( ! pressing ) return;
+			if ( holdT && performance.now() - t0 < HOLD_MS ) {   // quick tap: small blue spot, done growing
+				clearTimeout( holdT ); holdT = 0;
+				var s = addSpot( x0, y0, 0, { min: 0, full: HOLD_FULL } );
+				freeze( s );
 			}
-			if ( ! cur && now - first >= TOUCH_MS ) cur = addSpot( cx, cy, now - first );
-		}, TOUCH_TICK );
-		document.addEventListener( 'visibilitychange', function () { if ( document.hidden ) end(); } );
+			cancel();
+		}, { passive: true } );
+		document.addEventListener( 'touchcancel', cancel, { passive: true } );
+		document.addEventListener( 'visibilitychange', function () { if ( document.hidden ) cancel(); } );
 	}
 } )();
