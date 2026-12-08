@@ -551,6 +551,19 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-tile.is-active .gr-bb__logo-fill { animation: gr-bb-lfill .3s ease-out 4.0s both; }
 
 /* Animated tiles: while the artwork is reset after a leave, nothing may transition or animate */
-.gr-hb.gr-reset, .gr-hb.gr-reset *, .gr-bb.gr-reset, .gr-bb.gr-reset * { transition: none !important; animation: none !important; }
+.gr-hb.gr-reset *, .gr-bb.gr-reset * { transition: none !important; animation: none !important; }   /* the artwork's parts only: the svg itself keeps its zoom + colour transition, or hover would snap to the zoomed colour frame */
 
 
+
+/* Babor and Rolf Benz: one slow zoom that keeps going until the sequence ends (leaving still eases back in 1.2s, from the base rule) */
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile:hover .gr-tile__media > svg.gr-bb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 4.6s cubic-bezier(.3, .25, .55, .95); }
+	.gr-tile:hover .gr-tile__media > svg.gr-rb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 5.2s cubic-bezier(.3, .25, .55, .95); }
+	.gr-tile:hover .gr-tile__media > svg.gr-hb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.9s cubic-bezier(.3, .25, .55, .95); }
+}
+@media (max-width: 767px) {
+	.gr-tile__media > svg.gr-bb, .gr-tile__media > svg.gr-rb, .gr-tile__media > svg.gr-hb { transition: filter var(--gr-slow) var(--gr-ease), transform 1.2s var(--gr-ease); }
+	.gr-tile.is-center .gr-tile__media > svg.gr-bb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 4.6s cubic-bezier(.3, .25, .55, .95); }
+	.gr-tile.is-center .gr-tile__media > svg.gr-rb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 5.2s cubic-bezier(.3, .25, .55, .95); }
+	.gr-tile.is-center .gr-tile__media > svg.gr-hb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.9s cubic-bezier(.3, .25, .55, .95); }
+}
