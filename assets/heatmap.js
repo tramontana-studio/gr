@@ -9,7 +9,7 @@
  *          page scroll the mouse has to move, by any amount, before the next spot);
  *   touch: the same element sits in the middle of the screen for 2s without the page scrolling.
  * Spots are pinned to the page: they scroll with it, but ignore the slider and the accordion.
- * Spots stay until the page is left. The fixed "Delete heatmap" button (shown once there is a spot) clears them. Off under prefers-reduced-motion (like the cursors).
+ * Spots stay until the page is left. The "Delete heatmap" button (left of Contact in the header; bottom left on phones; shown once there is a spot) clears them. Off under prefers-reduced-motion (like the cursors).
  */
 ( function () {
 	if ( ! document.elementFromPoint || ! window.requestAnimationFrame ) return;
@@ -68,7 +68,18 @@
 			btn.classList.remove( 'is-on' );   // back once the next spot appears
 			kick();
 		} );
-		document.body.appendChild( btn );
+		// Desktop/tablet: in the header, just left of the Contact pill. Phones (≤767px, the 4-column grid): fixed
+		// bottom left, since the header has no room. (It cannot stay inside the header there: the header's
+		// will-change: transform would make a fixed child stick to the header instead of the screen.)
+		var pill = document.querySelector( '.gr-header .gr-pill' ), phone = window.matchMedia( '(max-width: 767px)' );
+		function place() {
+			var inHeader = pill && ! phone.matches;
+			btn.classList.toggle( 'gr-heat-clear--header', !! inHeader );
+			btn.classList.toggle( 'gr-heat-clear--phone', ! inHeader && phone.matches );
+			if ( inHeader ) pill.parentNode.insertBefore( btn, pill ); else document.body.appendChild( btn );
+		}
+		place();
+		if ( phone.addEventListener ) phone.addEventListener( 'change', place );
 		window.addEventListener( 'scroll', kick, { passive: true } );
 		window.addEventListener( 'resize', kick );
 		if ( window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) trackMouse(); else trackTouch();

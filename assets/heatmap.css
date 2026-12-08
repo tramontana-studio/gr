@@ -8,7 +8,8 @@
 /* Colour layer under the dots and lines: normal blend so blue stays blue (user's choice). Half resolution, stretched. */
 .gr-heat--color { z-index: 79; mix-blend-mode: normal; }
 
-/* "Delete heatmap": small pill fixed bottom right, same look and blend as the Contact pill */
+/* "Delete heatmap": same pill as Contact. Sits in the header just left of Contact (the header already blends
+   with difference); without a header it falls back to fixed bottom right. */
 .gr-heat-clear {
 	position: fixed; right: var(--gr-gutter); bottom: var(--gr-gutter); z-index: 81; margin: 0;
 	mix-blend-mode: difference;
@@ -21,3 +22,10 @@
 	background: #fff; color: #000; cursor: pointer;
 	font: 500 var(--t-small)/1 var(--wp--preset--font-family--mono); text-transform: uppercase;
 }
+
+.gr-header > .gr-heat-clear.gr-heat-clear--header {   /* beats the block layout reset of flex children */
+	position: static; z-index: auto; mix-blend-mode: normal;
+	margin: 0 var(--space-xs) 0 auto;   /* auto pushes it right, next to Contact */
+}
+/* Phones: fixed bottom left (user's choice). */
+.gr-heat-clear.gr-heat-clear--phone { right: auto; left: var(--gr-gutter); }
