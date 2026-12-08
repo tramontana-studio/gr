@@ -1,7 +1,7 @@
-/* Live heat effect: one viewport canvas, white strokes with difference blend like the cursors
+/* Live heat effect: a page-anchored canvas band, white strokes with difference blend like the cursors
    (dark on the white page, light on black images). Under the page wipe (85) and the cursors (90+). */
 .gr-heat {
-	position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 80;
+	position: absolute; left: 0; top: 0; z-index: 80;   /* part of the page: scrolls with it, sized and placed by heatmap.js */
 	pointer-events: none;
 	mix-blend-mode: difference;
 }
@@ -29,3 +29,5 @@
 }
 /* Phones: fixed bottom left (user's choice). */
 .gr-heat-clear.gr-heat-clear--phone { right: auto; left: var(--gr-gutter); }
+/* Touch screens: no long-press menu or text selection, so touch-and-hold can grow a hotspot. */
+html.gr-heat-touch body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
