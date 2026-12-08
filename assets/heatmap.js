@@ -7,7 +7,7 @@
  * difference blend of the cursors. Each new spot is joined to the previous one by a line that draws itself in.
  *   mouse: the pointer rests within 8px for 1s (moving, scrolling or leaving the window ends the spot; after a
  *          page scroll the mouse has to move, by any amount, before the next spot);
- *   touch: touch and hold grows a hotspot under the finger (full after 3s); a quick tap leaves a small blue spot;
+ *   touch: touch and hold grows a hotspot under the finger (full after 3s); a quick tap leaves nothing;
  *          any finger movement (scrolling, swiping the slider) makes no spot.
  * Spots are pinned to the page: they scroll with it, but ignore the slider and the accordion. The canvases are
  * part of the page (absolute, a band around the viewport), so the browser scrolls them together with the content:
@@ -295,11 +295,7 @@
 		}, { passive: true } );
 		document.addEventListener( 'touchend', function () {
 			if ( ! pressing ) return;
-			if ( holdT && performance.now() - t0 < HOLD_MS ) {   // quick tap: small blue spot, done growing
-				clearTimeout( holdT ); holdT = 0;
-				freeze( addSpot( x0, y0, 0, { min: 0, full: HOLD_FULL } ) );
-			}
-			cancel();
+			cancel();   // a quick tap (released before HOLD_MS) makes no spot (user, 2026-12-08); a hold freezes its spot
 		}, { passive: true } );
 		document.addEventListener( 'touchcancel', cancel, { passive: true } );
 		document.addEventListener( 'visibilitychange', function () { if ( document.hidden ) cancel(); } );
