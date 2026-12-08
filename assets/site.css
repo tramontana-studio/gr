@@ -219,7 +219,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 		--gr-tw: calc(var(--tile-span) * (100vw - 2 * var(--gr-gutter) - (var(--grid-cols) - 1) * var(--grid-gutter)) / var(--grid-cols) + (var(--tile-span) - 1) * var(--grid-gutter));
 		padding-inline: calc((100vw - var(--gr-tw)) / 2); scroll-padding-inline: 0;
 	}
-	.gr-tile { scroll-snap-align: center; scroll-snap-stop: always; }
+	.gr-tile { flex-basis: var(--gr-tw); scroll-snap-align: center; scroll-snap-stop: always; }   /* the side padding shrinks the container, so the original width is set explicitly */
 	.gr-tile__media img { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
 	.gr-tile.is-center .gr-tile__media img { filter: grayscale(0); }
 	.gr-intro__text { grid-column: 1 / -1; }
