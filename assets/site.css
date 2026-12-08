@@ -1,0 +1,399 @@
+
+/* ------------------------------------------------------------------
+   Typographic scale
+   Six steps, fluid between a 375px and a 1440px viewport.
+   Mobile grows by ~1.25 per step, desktop by ~1.33.
+------------------------------------------------------------------ */
+:root {
+	--step-n1: clamp(14px, 13.648px + 0.0939vw, 15px);  /* 14 → 15 px */
+	--step-0: clamp(18px, 17.296px + 0.1878vw, 20px);  /* 18 → 20 px */
+	--step-1: clamp(22px, 20.592px + 0.3756vw, 26px);  /* 22 → 26 px */
+	--step-2: clamp(28px, 25.183px + 0.7512vw, 36px);  /* 28 → 36 px */
+	--step-3: clamp(36px, 31.775px + 1.1268vw, 48px);  /* 36 → 48 px */
+	--step-4: clamp(44px, 36.958px + 1.8779vw, 64px);  /* 44 → 64 px */
+
+	/* Line heights: tighter as the type gets bigger */
+	--lh-display: 1.1;
+	--lh-heading: 1.25;
+	--lh-text: 1.5;
+
+	/* Roles: every text style on the site uses one of these */
+	--t-display: var(--step-4);   /* accordion titles */
+	--t-title:   var(--step-3);   /* serif statements */
+	--t-large:   var(--step-2);   /* clients, awards, links */
+	--t-lead:    var(--step-1);   /* intro paragraphs, about text */
+	--t-body:    var(--step-0);   /* body, titles, logo */
+	--t-small:   var(--step-n1);  /* mono labels, buttons, footer */
+
+	/* Spacing scale (multiples of 8px) */
+	--space-xs: 8px;
+	--space-s: 16px;
+	--space-m: 24px;
+	--space-l: 48px;
+	--space-xl: 96px;
+}
+
+:root {
+	/* Page grid (12 columns desktop, 6 tablet, 4 mobile) */
+	--gr-gutter: 30px;          /* side margin */
+	--grid-cols: 12;
+	--grid-gutter: 20px;        /* gap between columns */
+	--tile-span: 3.5;           /* slider tile width, in columns: 3.5 on desktop lets about half of the 4th tile peek in */
+	--gr-section-space: clamp(120px, 16vw, 240px);
+	--gr-grey: var(--wp--preset--color--placeholder, #e4e4e4);
+}
+/* One grid for the whole page: side margin + N columns + gutter.
+   Sections place their content with grid-column. */
+.gr-intro, .gr-clients, .gr-awards, .gr-contact__grid, .gr-acc__body, .gr-about__panel {
+	display: grid;
+	grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+	column-gap: var(--grid-gutter);
+}
+html { scroll-behavior: smooth; }
+/* Page waits for its fonts, then fades in (class is set and removed by the inline script in the head) */
+body { transition: opacity .7s var(--gr-ease); }
+html.gr-fonts-pending body { opacity: 0; }
+/* Page transition: a black circle grows from the click point, and on the next page shrinks back into it (transition.js) */
+.gr-wipe { position: fixed; inset: 0; z-index: 85; background: #000; pointer-events: none; will-change: clip-path; }
+.gr-wipe--white { background: #fff; z-index: 86; }
+html.gr-arriving::after { content: ""; position: fixed; inset: 0; z-index: 86; background: #fff; }   /* covers the new page from the first paint */
+html.gr-arriving body { opacity: 1; transition: none; }   /* no fade-in under the circle: the circle is the reveal */
+body { margin: 0; -webkit-font-smoothing: antialiased; font-size: var(--t-body); line-height: var(--lh-text); }
+.wp-site-blocks { padding: 0; }
+.gr-main p, .gr-main ul { margin: 0; }
+a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
+
+/* Header: fixed, blends against whatever is under it */
+.gr-header {
+	position: fixed; inset: 0 0 auto 0; z-index: 50;
+	height: 80px; padding: 0 var(--gr-gutter);
+	align-items: center; mix-blend-mode: difference; color: #fff;
+	will-change: transform;   /* own compositor layer: cheaper repaints while scrolling */
+}
+.gr-header p { margin: 0; }
+.gr-logo a { font-weight: 600; font-size: var(--t-body); line-height: var(--lh-text); text-decoration: none; letter-spacing: -0.01em; }
+.gr-pill a {
+	display: inline-block; padding: 11px 20px; border-radius: 999px;
+	background: #fff; color: #000; text-decoration: none;
+	font: 500 var(--t-small)/1 var(--wp--preset--font-family--mono); text-transform: uppercase;
+}
+
+/* Section labels and dividers */
+.gr-section-label { align-items: center; padding: 0 var(--gr-gutter); min-height: 48px; }
+.gr-section-label.has-divider { position: relative; margin-top: var(--gr-section-space); }
+.gr-section-label.has-divider::before { content: ""; position: absolute; left: 0; right: 0; top: 0; border-top: 1px solid #000; }
+.gr-clients .gr-section-label, .gr-awards .gr-section-label {
+	grid-column: 1 / -1; margin-inline: calc(-1 * var(--gr-gutter)); padding-inline: var(--gr-gutter);
+}
+.gr-label { font: 500 var(--t-small)/var(--lh-text) var(--wp--preset--font-family--mono); text-transform: uppercase; padding-top: var(--space-m); }
+
+/* Intro */
+.gr-intro { padding: 315px var(--gr-gutter) 0; }
+.gr-intro__text {
+	grid-column: 1 / span 6;
+	font: 400 var(--t-title)/var(--lh-display) var(--wp--preset--font-family--serif);
+}
+
+/* Works slider */
+.gr-works { margin-top: 70px; }
+.gr-works .gr-section-label { margin-bottom: 30px; }
+.gr-slider-nav { display: flex; align-items: center; gap: var(--space-xs); padding-top: var(--space-m); font: 500 var(--t-small)/1 var(--wp--preset--font-family--mono); }
+.gr-slider-btn {
+	width: 44px; height: 44px; border: 1px solid #000; border-radius: 999px;
+	background: #fff; color: #000; font: 400 var(--t-body)/1 var(--wp--preset--font-family--sans); cursor: pointer;
+	transition: background .2s, color .2s, opacity .2s;
+}
+.gr-slider-btn:hover:not(:disabled), .gr-slider-btn:focus-visible { background: #000; color: #fff; }
+.gr-slider-btn:disabled { opacity: .25; cursor: default; }
+
+/* One arrow icon for the slider buttons and the accordion bullets; it follows the text colour. */
+.gr-slider-btn::before, .gr-acc__list li::before {
+	content: ""; display: block; background: currentColor;
+	-webkit-mask: url("icons/arrow.svg") center / contain no-repeat;
+	mask: url("icons/arrow.svg") center / contain no-repeat;
+}
+.gr-slider-btn { display: inline-grid; place-items: center; padding: 0; }
+.gr-slider-btn::before { width: 20px; height: 20px; }
+.gr-slider-btn[data-dir="-1"]::before { transform: scaleX(-1); }
+.gr-slider {
+	display: flex; gap: var(--grid-gutter); container-type: inline-size;
+	overflow-x: auto; overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory; scroll-padding-inline: var(--gr-gutter);
+	padding: 0 var(--gr-gutter) 8px; scrollbar-width: none; cursor: grab;
+}
+.gr-slider::-webkit-scrollbar { display: none; }
+.gr-slider.is-dragging { cursor: grabbing; user-select: none; }
+.gr-slider.is-dragging, .gr-slider.is-gliding { scroll-snap-type: none; }
+@media (pointer: fine) { .gr-slider { scroll-snap-type: none; } }   /* mouse and trackpad: snapping is eased in JS; touch keeps native snap */
+.gr-slider:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
+.gr-tile { flex: 0 0 calc(var(--tile-span) * (100cqw - (var(--grid-cols) - 1) * var(--grid-gutter)) / var(--grid-cols) + (var(--tile-span) - 1) * var(--grid-gutter)); scroll-snap-align: start; }
+.gr-tile__media { aspect-ratio: 4 / 5; background: var(--gr-grey); transition: background .3s; }
+.gr-tile:hover .gr-tile__media { background: #d6d6d6; }
+.gr-tile__title { margin-top: var(--space-s) !important; font-size: var(--t-body); font-weight: 500; line-height: var(--lh-text); }
+.gr-tile__title a { text-decoration: none; }
+.gr-tile__title a:hover { text-decoration: underline; }
+
+/* Services accordion */
+.gr-services .gr-section-label { margin-bottom: 20px; }
+.gr-acc { margin: 0 var(--gr-gutter); border-bottom: 1px solid #000; }
+.gr-acc summary {
+	list-style: none; cursor: pointer; position: relative;
+	padding: var(--space-m) 80px var(--space-m) 0;
+	font: 500 var(--t-display)/var(--lh-display) var(--wp--preset--font-family--sans); letter-spacing: -0.01em;
+}
+.gr-acc summary::-webkit-details-marker { display: none; }
+.gr-acc summary::before, .gr-acc summary::after {
+	content: ""; position: absolute; right: 0; top: 50%; width: 32px; height: 1px; background: currentColor; transition: transform .3s;
+}
+.gr-acc summary::after { transform: rotate(90deg); }
+.gr-acc[open] summary::before { transform: rotate(45deg); }
+.gr-acc[open] summary::after { transform: rotate(135deg); }   /* open: + turns into x */
+.gr-acc__desc, .gr-acc__list { font-size: var(--t-lead); line-height: var(--lh-text); }
+.gr-acc__desc { grid-column: 1 / span 9; padding-bottom: 1.2em; }
+.gr-acc__list { grid-column: 1 / span 9; list-style: none; padding: 0 0 var(--space-l) !important; }
+.gr-acc__list li { position: relative; margin-bottom: .36em; padding-left: 1.65em; }
+.gr-acc__list li::before { position: absolute; left: 0; top: .25em; width: 1em; height: 1em; }   /* arrow flush with the paragraph, centred on the first line */
+
+/* Clients and awards */
+.gr-inline-list {
+	grid-column: 1 / span 10; list-style: none; padding: 0 !important;
+	display: flex; flex-wrap: wrap; column-gap: var(--space-m); row-gap: var(--space-xs);
+	font-size: var(--t-large); line-height: var(--lh-heading);
+}
+.gr-clients, .gr-awards { padding-inline: var(--gr-gutter); }
+.gr-clients .gr-section-label, .gr-awards .gr-section-label { margin-bottom: 14px; }
+.gr-awards { margin-top: 60px; }
+
+/* About panel: portrait photo with plain white text */
+.gr-about { margin-top: 120px; padding: 0 var(--gr-gutter); }
+.gr-about__panel {
+	aspect-ratio: 16 / 9; position: relative; isolation: isolate; overflow: hidden;   /* overflow clips the blurred photo's edges */
+	background: #d9d9d9;
+	align-items: end; padding: 0 0 var(--gr-gutter);   /* inner padding = outer side margin */
+}
+.gr-about__panel::before {
+	content: ""; position: absolute; inset: 0; z-index: -1;
+	background: url("images/portrait.jpg") 51% 10% / cover no-repeat;   /* keeps the head in frame when cropped */
+}
+.gr-about__text { grid-column: 1 / span 8; padding-inline-start: var(--gr-gutter); margin-bottom: -0.155em !important; /* trims the line-height space under the last line (Switzer) */ color: #fff; font-size: var(--t-lead); line-height: var(--lh-text); }
+
+/* Contact */
+.gr-contact .gr-section-label { margin-top: 30px; }
+.gr-contact .gr-section-label::before { display: block; }
+.gr-contact__grid {
+	padding: 120px var(--gr-gutter) 240px;
+}
+.gr-contact__left { grid-column: 1 / span 6; }
+.gr-contact__links { grid-column: 8 / span 5; }
+.gr-contact__lead { max-width: 450px; font: 400 var(--t-title)/var(--lh-display) var(--wp--preset--font-family--serif); }
+.gr-contact__note { max-width: 563px; font-size: var(--t-body); line-height: var(--lh-text); margin-top: var(--space-s) !important; }
+.gr-contact__links { font-size: var(--t-large); line-height: var(--lh-text); }   /* 1.5, the body step: roomier than the 1.25 headings */
+.gr-contact__links a { text-decoration: underline; }
+
+/* Footer */
+.gr-footer { padding: 40px var(--gr-gutter); font-size: var(--t-small); line-height: var(--lh-text); }
+.gr-footer p { margin: 0; }
+.gr-footer a { text-decoration: none; }
+
+/* Tablet: type steps measured from the original at 768px */
+@media (max-width: 1024px) {
+	.gr-acc summary { padding: 23px 50px 23px 0; }
+	.gr-acc summary::before, .gr-acc summary::after { width: 22px; }
+	:root { --grid-cols: 6; --tile-span: 4; }
+	.gr-intro__text { grid-column: 1 / span 5; }
+	.gr-acc__desc { grid-column: 1 / -1; }
+	.gr-acc__list { grid-column: 1 / -1; }
+	.gr-inline-list { grid-column: 1 / -1; }
+	.gr-about__text { grid-column: 1 / -1; padding-inline: var(--gr-gutter); }
+	.gr-contact__left, .gr-contact__links { grid-column: 1 / -1; }
+	.gr-contact__links { margin-top: var(--space-l); }
+	.gr-intro { padding-top: 240px; }
+	.gr-contact__grid { padding-top: 80px; padding-bottom: 160px; }
+}
+
+/* Mobile: type steps measured from the original at 375px */
+@media (max-width: 767px) {
+	:root { --gr-gutter: 20px; --grid-cols: 4; --grid-gutter: 10px; --tile-span: 3; }
+	.gr-intro__text { grid-column: 1 / -1; }
+	.gr-contact__grid { padding-top: 60px; padding-bottom: 120px; }
+	.gr-contact__left { display: contents; }
+	.gr-contact__lead { grid-column: 1 / -1; order: 1; max-width: 280px; }
+	.gr-contact__links { order: 2; margin-top: 45px; }
+	.gr-contact__note { grid-column: 1 / -1; order: 3; margin-top: 30px !important; }
+	/* Accordion rows: about 82px tall, titles the same size as the client list, thin 22px plus at the right margin */
+	.gr-services .gr-section-label { margin-bottom: 28px; }
+	:root { --t-list: calc(var(--step-1) * 1.1); }   /* one size for the accordion titles and the clients list; the longest title still fits one line */
+	.gr-acc summary { padding: 28px 40px 28px 0; font-size: var(--t-list); line-height: var(--lh-display); }
+	.gr-inline-list { font-size: var(--t-list); }
+	.gr-about__panel { aspect-ratio: 5 / 8; }   /* portrait on a phone: head in the upper part, the black jacket behind the text */
+	/* Tight portrait crop: the head fills about half of the panel width, the black jacket runs behind the text */
+	.gr-about__panel::before { background-size: auto 156%; background-position: 50.7% 0; }
+	.gr-about__text { font-size: var(--t-body); line-height: 1.5; }   /* a body-size paragraph, as in the mobile design */
+	}
+
+
+/* Grid overlay (press G) */
+.gr-grid-overlay {
+	position: fixed; inset: 0 var(--gr-gutter); z-index: 100; pointer-events: none;
+	display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr)); column-gap: var(--grid-gutter);
+}
+.gr-grid-overlay span { background: rgba(255, 0, 80, .08); box-shadow: inset 1px 0 rgba(255, 0, 80, .35), inset -1px 0 rgba(255, 0, 80, .35); }
+
+/* ------------------------------------------------------------------
+   Motion layer
+------------------------------------------------------------------ */
+:root {
+	--gr-ease: cubic-bezier(.22, 1, .36, 1);       /* soft ease-out */
+	--gr-ease-io: cubic-bezier(.65, 0, .35, 1);    /* in-out for state changes */
+	--gr-blur: 20px;      /* start blur of the scroll reveals; the photo and words scale from it */
+	--gr-fast: .35s;
+	--gr-slow: .9s;
+}
+html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
+
+/* Animated underlines: plain links draw in, underlined links redraw */
+.gr-tile__title a, .gr-footer a, .gr-logo a,
+.gr-intro__text a, .gr-contact__links a {
+	text-decoration: none;
+	background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 .06em;
+	transition: background-size var(--gr-fast) var(--gr-ease);
+	padding-bottom: .04em;
+}
+.gr-tile__title a:hover, .gr-footer a:hover, .gr-logo a:hover,
+.gr-tile:hover .gr-tile__title a { background-size: 100% .06em; text-decoration: none; }
+.gr-intro__text a, .gr-contact__links a { background-size: 100% .06em; background-position: 0 100%; }   /* anchored left: the reveal draws left to right */
+.gr-intro__text a:hover, .gr-contact__links a:hover { animation: gr-redraw .7s var(--gr-ease-io); }
+@keyframes gr-redraw {
+	0%   { background-size: 100% .06em; background-position: 100% 100%; }
+	45%  { background-size: 0 .06em;    background-position: 100% 100%; }
+	46%  { background-size: 0 .06em;    background-position: 0 100%; }
+	100% { background-size: 100% .06em; background-position: 0 100%; }
+}
+
+/* Contact pill */
+/* Contact pill: hover style to be defined (must not change its size). */
+.gr-pill a { transition: background var(--gr-fast) var(--gr-ease), color var(--gr-fast) var(--gr-ease); }
+
+/* Slider buttons */
+.gr-slider-btn { transition: background var(--gr-fast) var(--gr-ease), color var(--gr-fast) var(--gr-ease), opacity var(--gr-fast) var(--gr-ease), transform var(--gr-fast) var(--gr-ease); }
+.gr-slider-btn:active:not(:disabled) { transform: scale(.92); }
+
+/* Tiles: placeholder darkens and insets slightly */
+.gr-tile__media { transition: background var(--gr-slow) var(--gr-ease); }   /* colour only: tiles never change size */
+.gr-tile:hover .gr-tile__media { background: #d4d4d4; }
+.gr-slider .gr-tile { translate: var(--gr-drift, 0px) 0; }   /* the mouse drift (motion.js); the reveal keeps using transform */
+/* Project thumbnails: cover-cropped to the 4:5 tile; the tile never changes size */
+.gr-tile__media { overflow: hidden; }
+.gr-tile__media img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+/* Mouse: greyscale at rest, colour on hover. Touch has no hover, so the images stay in colour there. */
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile__media img { filter: grayscale(1); transition: filter var(--gr-slow) var(--gr-ease), transform 1.2s var(--gr-ease); }
+	.gr-tile:hover .gr-tile__media img { filter: grayscale(0); transform: scale(1.05); }   /* slight zoom, clipped by the tile (overflow hidden) so the tile never resizes */
+}
+
+/* Accordion */
+.gr-acc summary { transition: opacity var(--gr-fast) var(--gr-ease), color var(--gr-slow) var(--gr-ease); }
+.gr-acc summary::before, .gr-acc summary::after { transition: transform .5s var(--gr-ease-io); }
+.gr-acc.is-open summary::before, .gr-acc[open]:not(.is-closing) summary::before { transform: rotate(45deg); }
+.gr-acc.is-open summary::after, .gr-acc[open]:not(.is-closing) summary::after { transform: rotate(135deg); }
+.gr-acc.is-closing summary::before { transform: rotate(0); }
+.gr-acc.is-closing summary::after { transform: rotate(90deg); }
+.gr-acc summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.gr-acc__body { overflow: hidden; }   /* content fade/slide is driven in motion.js (paragraph, then each row) */
+/* Mouse hover: the title under the pointer turns grey, the others stay black */
+@media (hover: hover) and (pointer: fine) {
+	.gr-acc summary:hover { color: #8c8c8c; }
+}
+
+
+/* Reveal on scroll (only when JS runs) */
+.gr-js [data-reveal] {
+	opacity: 0; transform: translateY(28px); filter: blur(var(--gr-blur));
+	transition: opacity .4s var(--gr-ease), transform .4s var(--gr-ease), filter .4s var(--gr-ease);   /* leaving: quick, no stagger */
+}
+.gr-js [data-reveal].is-in {
+	opacity: 1; transform: none; filter: none;   /* no filter at rest: no extra layer to paint */
+	transition: opacity .65s var(--gr-ease), transform .7s var(--gr-ease), filter .65s var(--gr-ease);   /* entering: staggered */
+	transition-delay: var(--gr-delay, 0s);
+}
+
+/* About photo: starts blurred and slightly zoomed, sharpens when the panel reveals */
+.gr-js .gr-about__panel[data-reveal] { filter: none; }   /* only the photo blurs, not the text */
+.gr-js .gr-about__panel::before {
+	filter: blur(calc(var(--gr-blur) * 1.5)); transform: scale(1.12);
+	transition: filter .5s var(--gr-ease), transform .5s var(--gr-ease);   /* leaving: quick */
+}
+.gr-js .gr-about__panel.is-in::before {
+	filter: none; transform: none;
+	transition: filter 1.2s var(--gr-ease), transform 1.3s var(--gr-ease);
+}
+
+/* Words (About text, Contact): fade up and un-blur one after another when their block reveals */
+.gr-js .gr-w {
+	display: inline-block; opacity: 0; transform: translateY(.6em); filter: blur(calc(var(--gr-blur) * .6));
+	transition: opacity .3s var(--gr-ease), transform .3s var(--gr-ease), filter .3s var(--gr-ease);   /* leaving: quick */
+}
+.gr-js .is-in .gr-w {
+	opacity: 1; transform: none; filter: none;
+	transition: opacity .6s var(--gr-ease), transform .65s var(--gr-ease), filter .6s var(--gr-ease);
+	transition-delay: calc(.1s + min(var(--i), 70) * 14ms);
+}
+/* Contact links: the underline draws in after their words */
+.gr-js [data-words]:not(.is-in) a { background-size: 0 .06em; }
+.gr-js [data-words].is-in a {
+	transition: background-size .6s var(--gr-ease);
+	transition-delay: calc(.7s + min(var(--gr-ul, 0), 70) * 14ms);   /* last word's start (.1s + i*14ms) + its .6s blur-in */
+}
+
+/* Photo panel cursor */
+.gr-cursor {
+	position: fixed; left: 0; top: 0; z-index: 90; width: 200px; height: 200px; margin: -100px 0 0 -100px;
+	pointer-events: none; color: #fff; mix-blend-mode: difference; opacity: 0;
+	transition: opacity .5s var(--gr-ease); will-change: transform;
+}
+.gr-cursor.is-on { opacity: 1; }
+.gr-cursor svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.gr-cursor svg { transform: scale(0); transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.gr-cursor.is-on svg { transform: scale(1); }
+.gr-cursor__spin { transform-origin: 100px 100px; }
+.gr-cursor text { fill: currentColor; font-family: var(--wp--preset--font-family--serif, "STIX Two Text", serif); font-size: 19px; }
+.gr-cursor--slider { width: 44px; height: 44px; margin: -22px 0 0 -22px; }   /* same size as the arrow buttons; filled white disc, plus cut out, difference blend (inherited) */
+.gr-cursor--slider svg { transition-duration: .35s; }
+/* Slider cursor: filled white disc, text cut out, difference blend, not a link */
+.gr-cursor--soon { width: 0; height: 0; margin: 0; }
+.gr-cursor--soon span {
+	position: absolute; left: 0; top: 0; width: 120px; height: 120px; box-sizing: border-box; flex: none; aspect-ratio: 1; border-radius: 50%;
+	display: flex; align-items: center; justify-content: center; text-align: center; padding: 0; white-space: nowrap;
+	background: #fff; color: #000;
+	font: 500 var(--t-small)/1.2 var(--wp--preset--font-family--mono); text-transform: uppercase;
+	transform: translate(-50%, -50%) scale(0); transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+}
+.gr-cursor--soon.is-on span { transform: translate(-50%, -50%) scale(1); }
+/* Default cursor: white dot, difference blend; replaces the native cursor on mouse devices (JS adds .gr-has-cursor) */
+@media (pointer: fine) {
+	html.gr-has-cursor, html.gr-has-cursor * { cursor: none !important; }
+}
+.gr-cursor--dot { width: 44px; height: 44px; margin: -22px 0 0 -22px; z-index: 95; transition: opacity .25s var(--gr-ease); }
+.gr-cursor--dot span {
+	display: block; width: 100%; height: 100%; border-radius: 50%; background: #fff;
+	transform: scale(.32); transition: transform .35s cubic-bezier(.22, 1, .36, 1);   /* 14px at rest */
+}
+.gr-cursor--dot.is-link span { transform: scale(1); }   /* grows to the 44px of the arrow buttons */
+.gr-cursor--dot.is-hidden span { transform: scale(0); }
+.gr-cursor__plus { transform-origin: 22px 22px; transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.gr-cursor--slider.is-minus .gr-cursor__plus { transform: rotate(45deg); }   /* open item: + becomes x */
+/* Desktop with the custom cursor: the + cursor replaces the accordion's own +/- icon */
+@media (pointer: fine) and (min-width: 1025px) {
+	html.gr-cursors .gr-acc summary { padding-right: 0; }
+	html.gr-cursors .gr-acc summary::before, html.gr-cursors .gr-acc summary::after { display: none; }
+}
+@media (pointer: coarse) { .gr-cursor { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+	body { transition: none; }
+	html, html.gr-smooth { scroll-behavior: auto; }
+	*, *::before, *::after { transition: none !important; animation: none !important; }
+	.gr-js [data-reveal] { opacity: 1; transform: none; filter: none; }
+	.gr-js .gr-w { opacity: 1; transform: none; filter: none; }
+	.gr-js .gr-about__panel::before { filter: none; transform: none; }
+}

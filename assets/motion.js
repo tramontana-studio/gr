@@ -1,0 +1,464 @@
+/* Smooth scrolling, accordion animation and scroll reveals. */
+( function () {
+	var root = document.documentElement;
+	root.classList.add( 'gr-js' );
+	var reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+	/* ---------- Smooth (inertial) wheel scrolling ---------- */
+	var scroller = { to: function ( y ) { window.scrollTo( { top: y, behavior: reduce ? 'auto' : 'smooth' } ); } };
+	var finePointer = window.matchMedia( '(pointer: fine)' ).matches;
+	if ( ! reduce && finePointer ) {
+		root.classList.add( 'gr-smooth' );
+		var current = window.scrollY, target = current, running = false;
+		// Glide as a time constant in ms: higher = longer, softer glide. WHEEL_GAIN scales how far a flick travels.
+		var WHEEL_TAU = 150, ANCHOR_TAU = 230, WHEEL_GAIN = 0.6, tau = WHEEL_TAU;   // longer glide, shorter travel per flick
+		var dpr = window.devicePixelRatio || 1;
+		var max = 0;
+		var measure = function () { max = Math.max( 0, root.scrollHeight - window.innerHeight ); };
+		var clamp = function ( v ) { return Math.max( 0, Math.min( max, v ) ); };
+		var last = 0;
+		var tick = function ( now ) {
+			// Time-based damping: same feel at 60, 120 or 144 Hz and when frames are late.
+			var dt = Math.min( 50, last ? now - last : 16.7 );
+			last = now;
+			current += ( target - current ) * ( 1 - Math.exp( -dt / tau ) );
+			if ( Math.abs( target - current ) < 0.05 ) { current = target; running = false; last = 0; }
+			// Snap to device pixels so the page never rests between pixels.
+			window.scrollTo( 0, Math.round( current * dpr ) / dpr );
+			if ( running ) requestAnimationFrame( tick );
+		};
+		var start = function () { if ( ! running ) { running = true; last = 0; requestAnimationFrame( tick ); } };
+		var canScrollInside = function ( el, dy ) {
+			for ( ; el && el.nodeType === 1 && el !== document.body; el = el.parentElement ) {
+				var s = getComputedStyle( el ).overflowY;
+				if ( ( s === 'auto' || s === 'scroll' ) && el.scrollHeight > el.clientHeight ) {
+					if ( ( dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight ) || ( dy < 0 && el.scrollTop > 0 ) ) return true;
+				}
+			}
+			return false;
+		};
+		window.addEventListener( 'wheel', function ( e ) {
+			if ( e.ctrlKey || e.defaultPrevented ) return;              // pinch-zoom
+			if ( Math.abs( e.deltaX ) > Math.abs( e.deltaY ) ) return; // horizontal: let the slider handle it
+			if ( canScrollInside( e.target, e.deltaY ) ) return;
+			e.preventDefault();
+			var d = e.deltaY * ( e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1 );
+			if ( ! running ) { current = window.scrollY; measure(); }
+			target = clamp( target + d * WHEEL_GAIN );
+			tau = WHEEL_TAU;
+			start();
+		}, { passive: false } );
+		// Keep in sync with keyboard, scrollbar and other native scrolling.
+		window.addEventListener( 'scroll', function () { if ( ! running ) { current = target = window.scrollY; } }, { passive: true } );
+		scroller.to = function ( y ) { current = window.scrollY; measure(); target = clamp( y ); tau = ANCHOR_TAU; start(); };
+		window.addEventListener( 'resize', measure );
+		measure();
+	}
+
+	// Anchor links (e.g. Contact) glide to their section.
+	document.addEventListener( 'click', function ( e ) {
+		var a = e.target.closest && e.target.closest( 'a[href^="#"]' );
+		if ( ! a || a.getAttribute( 'href' ).length < 2 ) return;
+		var el = document.getElementById( a.getAttribute( 'href' ).slice( 1 ) );
+		if ( ! el ) return;
+		e.preventDefault();
+		scroller.to( el.getBoundingClientRect().top + window.scrollY );
+		history.replaceState( null, '', a.getAttribute( 'href' ) );
+	} );
+
+	/* ---------- Accordion: animate height open and closed ---------- */
+	var OPEN = { duration: reduce ? 0 : 850, easing: 'cubic-bezier(.45, 0, .15, 1)' };   // soft start, long soft landing
+	var CLOSE = { duration: reduce ? 0 : 650, easing: 'cubic-bezier(.45, 0, .15, 1)' };
+	document.querySelectorAll( 'details.gr-acc' ).forEach( function ( d ) {
+		var summary = d.querySelector( 'summary' );
+		var body = document.createElement( 'div' );
+		body.className = 'gr-acc__body';
+		while ( summary.nextSibling ) body.appendChild( summary.nextSibling );
+		d.appendChild( body );
+		var anim = null;
+
+		function run( from, to, opts, done ) {
+			if ( anim ) anim.cancel();
+			// fill: forwards keeps the end height until the state is committed, so
+			// nothing snaps back to the natural height for a frame at the end.
+			anim = body.animate( { height: [ from + 'px', to + 'px' ] }, Object.assign( { fill: 'forwards' }, opts ) );
+			var a = anim;
+			a.onfinish = function () {
+				done && done();
+				a.cancel();
+				if ( anim === a ) anim = null;
+			};
+		}
+		function naturalHeight() {
+			if ( anim ) anim.cancel();
+			anim = null;
+			body.style.height = '';
+			return body.getBoundingClientRect().height;   // fractional, unlike scrollHeight
+		}
+		// Content: paragraph first, then each list row, replayed on every open.
+		var contentAnims = [];
+		function items() { return Array.prototype.slice.call( body.querySelectorAll( '.gr-acc__desc, .gr-acc__list li' ) ); }
+		function clearContent() { contentAnims.forEach( function ( a ) { a.cancel(); } ); contentAnims = []; }
+		function revealContent() {
+			clearContent();
+			if ( reduce ) return;
+			items().forEach( function ( el, i ) {
+				contentAnims.push( el.animate(
+					[ { opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' } ],
+					{ duration: 700, delay: 160 + i * 80, easing: 'cubic-bezier(.33, 0, .15, 1)', fill: 'backwards' }
+				) );
+			} );
+		}
+		function hideContent() {
+			clearContent();
+			if ( reduce ) return;
+			items().forEach( function ( el ) {
+				contentAnims.push( el.animate(
+					[ { opacity: 1 }, { opacity: 0 } ],
+					{ duration: 180, easing: 'ease-out', fill: 'forwards' }
+				) );
+			} );
+		}
+
+		function close() {
+			if ( ! d.open || d.classList.contains( 'is-closing' ) ) return;
+			var h = body.getBoundingClientRect().height;
+			d.classList.add( 'is-closing' );
+			hideContent();
+			run( h, 0, CLOSE, function () { d.open = false; d.classList.remove( 'is-closing' ); clearContent(); } );
+		}
+		function open() {
+			d.classList.remove( 'is-closing' );
+			var wasOpen = d.open, h = wasOpen ? body.getBoundingClientRect().height : 0;
+			d.open = true;
+			run( h, naturalHeight(), OPEN );
+			revealContent();
+		}
+		d._grClose = close;
+		// Mouse: a click anywhere on an open item closes it (links inside keep working, text selection is left alone).
+		if ( window.matchMedia( '(pointer: fine)' ).matches ) {
+			body.addEventListener( 'click', function ( e ) {
+				if ( e.target.closest( 'a, button' ) ) return;
+				var sel = window.getSelection && String( window.getSelection() );
+				if ( sel ) return;
+				close();
+			} );
+		}
+		summary.addEventListener( 'click', function ( e ) {
+			e.preventDefault();
+			if ( d.open && ! d.classList.contains( 'is-closing' ) ) {
+				close();
+			} else {
+				// Only one item open at a time.
+				document.querySelectorAll( 'details.gr-acc' ).forEach( function ( other ) {
+					if ( other !== d && other._grClose ) other._grClose();
+				} );
+				open();
+			}
+		} );
+	} );
+
+	/* ---------- Text split into words, so they can animate in one by one ---------- */
+	function splitWords( root, start ) {
+		var n = start;
+		( function walk( node ) {
+			Array.prototype.slice.call( node.childNodes ).forEach( function ( child ) {
+				if ( child.nodeType === 3 ) {
+					var frag = document.createDocumentFragment();
+					child.textContent.split( /(\s+)/ ).forEach( function ( part ) {
+						if ( ! part ) return;
+						if ( /^\s+$/.test( part ) ) { frag.appendChild( document.createTextNode( ' ' ) ); return; }
+						var w = document.createElement( 'span' );
+						w.className = 'gr-w';
+						w.style.setProperty( '--i', n++ );
+						w.textContent = part;
+						frag.appendChild( w );
+					} );
+					node.replaceChild( frag, child );
+				} else if ( child.nodeType === 1 && child.tagName !== 'BR' ) {
+					walk( child );
+				}
+			} );
+		} )( root );
+		return n;
+	}
+	var wordTriggers = [];
+	// Each link's underline waits for its own last word to finish un-blurring.
+	function tagLinks( el ) {
+		el.querySelectorAll( 'a' ).forEach( function ( a ) {
+			var w = a.querySelectorAll( '.gr-w' );
+			if ( w.length ) a.style.setProperty( '--gr-ul', w[ w.length - 1 ].style.getPropertyValue( '--i' ) );
+		} );
+	}
+	if ( ! reduce ) {
+		// About text: revealed together with its panel.
+		document.querySelectorAll( '.gr-about__text' ).forEach( function ( p ) { splitWords( p, 0 ); } );
+		// Contact: headline, then paragraph, then links, one continuous stagger.
+		document.querySelectorAll( '.gr-intro__text' ).forEach( function ( el ) {
+			splitWords( el, 0 );
+			el.setAttribute( 'data-words', '' );
+			tagLinks( el );
+			wordTriggers.push( el );
+		} );
+		var idx = 0, idxLinks = 0;
+		document.querySelectorAll( '.gr-contact__lead, .gr-contact__note, .gr-contact__links' ).forEach( function ( el ) {
+			// Both columns start together: the links have their own stagger, not queued behind the left text.
+			if ( el.classList.contains( 'gr-contact__links' ) ) idxLinks = splitWords( el, idxLinks );
+			else idx = splitWords( el, idx );
+			el.setAttribute( 'data-words', '' );
+			tagLinks( el );
+			wordTriggers.push( el );
+		} );
+	}
+
+	/* ---------- Reveal on scroll ---------- */
+	var groups = [
+		[ '.gr-section-label', 0 ],
+		[ '.gr-tile', 0.05 ],
+		[ '.gr-acc', 0.045 ],
+		[ '.gr-inline-list li', 0.02 ],
+		[ '.gr-about__panel', 0 ]
+	];
+	var items = [];
+	groups.forEach( function ( g ) {
+		document.querySelectorAll( g[ 0 ] ).forEach( function ( el, i ) {
+			el.setAttribute( 'data-reveal', '' );
+			el.style.setProperty( '--gr-delay', Math.min( i * g[ 1 ], 0.4 ) + 's' );
+			items.push( el );
+		} );
+	} );
+	wordTriggers.forEach( function ( el ) { items.push( el ); } );
+	if ( ! ( 'IntersectionObserver' in window ) || reduce ) {
+		items.forEach( function ( el ) { el.classList.add( 'is-in' ); } );
+		return;
+	}
+	var io = new IntersectionObserver( function ( entries ) {
+		entries.forEach( function ( en ) {
+			if ( en.isIntersecting ) { en.target.classList.add( 'is-in' ); return; }
+			// Reset only when the element leaves through the bottom (user scrolled up past it),
+			// so scrolling down again replays it. Elements above the viewport, or scrolled
+			// out sideways in the slider, stay revealed: scrolling up never replays.
+			var below = en.rootBounds && en.boundingClientRect.top >= en.rootBounds.bottom;
+			if ( below ) en.target.classList.remove( 'is-in' );
+		} );
+	}, { rootMargin: '0px 0px -8% 0px', threshold: 0 } );
+	// Start observing only once the page has faded in, so the first reveals don't play behind it.
+	function begin() { items.forEach( function ( el ) { io.observe( el ); } ); }
+	if ( window.__grReady === false ) {
+		window.addEventListener( 'gr:ready', begin, { once: true } );   // set to false by the inline script in the head
+	} else {
+		begin();
+	}
+
+	/* ---------- Grid overlay: press G to show or hide ---------- */
+	var overlay = null;
+	function drawGrid() {
+		var cols = parseInt( getComputedStyle( root ).getPropertyValue( '--grid-cols' ), 10 ) || 12;
+		overlay.innerHTML = '';
+		for ( var i = 0; i < cols; i++ ) overlay.appendChild( document.createElement( 'span' ) );
+	}
+	window.addEventListener( 'keydown', function ( e ) {
+		if ( e.key.toLowerCase() !== 'g' || e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test( ( e.target.tagName || '' ) ) ) return;
+		if ( overlay ) { overlay.remove(); overlay = null; return; }
+		overlay = document.createElement( 'div' );
+		overlay.className = 'gr-grid-overlay';
+		overlay.setAttribute( 'aria-hidden', 'true' );
+		document.body.appendChild( overlay );
+		drawGrid();
+	} );
+	window.addEventListener( 'resize', function () { if ( overlay ) drawGrid(); } );
+	/* ---------- Custom cursors (mouse only) ----------
+	   One loop and one source of truth: on every mouse move and every scroll frame we look at the element
+	   under the pointer and decide which cursor shows. The dot is the fallback, so one cursor is always visible
+	   while the pointer is in the window, and the native cursor is hidden only while a custom one is shown. */
+	if ( window.matchMedia( '(pointer: fine)' ).matches ) {
+		var panel = document.querySelector( '.gr-about__panel' );
+		var slider = document.querySelector( '.gr-slider' );
+		function makeCursor( cls, svg ) {
+			var c = document.createElement( 'div' );
+			c.className = 'gr-cursor ' + cls;
+			c.setAttribute( 'aria-hidden', 'true' );
+			c.innerHTML = svg;
+			document.body.appendChild( c );
+			return c;
+		}
+		var R = 62, C = 2 * Math.PI * R;
+		var badge = panel ? makeCursor( 'gr-cursor--badge',
+			'<svg viewBox="0 0 200 200"><defs><path id="gr-cur-path" d="M100,100 m-' + R + ',0 a' + R + ',' + R + ' 0 1,1 ' + ( 2 * R ) + ',0 a' + R + ',' + R + ' 0 1,1 -' + ( 2 * R ) + ',0"/></defs>' +
+			'<g class="gr-cursor__spin"><text><textPath href="#gr-cur-path" textLength="' + C.toFixed( 1 ) + '" lengthAdjust="spacing">open for work · open for work · open for work · </textPath></text></g></svg>' ) : null;
+		// Slider: filled white disc, difference blend; the plus is drawn black so it is "cut out" (44px like the arrow buttons).
+		var plus = slider ? makeCursor( 'gr-cursor--slider',
+			'<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#fff"/><g class="gr-cursor__plus"><path d="M12 22h20M22 12v20" stroke="#000" stroke-width="1.2"/></g></svg>' ) : null;
+		// Slider: a pill like the Contact button, no link ("portfolio coming soon").
+		var soon = slider ? makeCursor( 'gr-cursor--soon', '<span>Coming<br>soon</span>' ) : null;
+		// Default: 14px white dot, difference blend; grows on links and buttons.
+		var dot = makeCursor( 'gr-cursor--dot', '<span></span>' );
+		root.classList.add( 'gr-cursors' );   // CSS drops the accordion's own +/- icon on desktop when this is set
+		var spin = badge && badge.querySelector( '.gr-cursor__spin' );
+
+		var mx = 0, my = 0, x = 0, y = 0, inside = false, mode = '', raf = 0, lt = 0, rot = 0, lastY = window.scrollY, settle = 0;
+		function pick() {
+			if ( ! inside ) return '';
+			var t = document.elementFromPoint( mx, my );   // cursors have pointer-events: none, so this is the page element
+			if ( ! t ) return 'dot';
+			if ( panel && panel.contains( t ) ) return 'badge';
+			if ( slider && slider.contains( t ) ) return 'soon';
+			if ( t.closest( '.gr-acc summary' ) ) return 'plus';
+			var acc = t.closest( 'details.gr-acc' );
+			if ( acc && acc.open && ! acc.classList.contains( 'is-closing' ) && ! t.closest( 'a, button' ) ) return 'plus';   // the whole open item closes on click
+			return t.closest( 'a, button, summary, [role="button"], label' ) ? 'link' : 'dot';
+		}
+		// Over an open accordion title the plus turns into an x.
+		function minus() {
+			var t = inside && document.elementFromPoint( mx, my );
+			var d = t && t.closest( 'details.gr-acc' );
+			if ( plus ) plus.classList.toggle( 'is-minus', !! ( d && d.open && ! d.classList.contains( 'is-closing' ) ) );
+		}
+		function apply( next ) {
+			minus();
+			if ( next === mode ) return;
+			if ( badge ) badge.classList.toggle( 'is-on', next === 'badge' );
+			if ( plus ) plus.classList.toggle( 'is-on', next === 'plus' );
+			if ( soon ) soon.classList.toggle( 'is-on', next === 'soon' );
+			dot.classList.toggle( 'is-on', next === 'dot' || next === 'link' );
+			dot.classList.toggle( 'is-link', next === 'link' );
+			root.classList.toggle( 'gr-has-cursor', !! next );   // native cursor hidden only while ours shows
+			mode = next;
+		}
+		function frame( now ) {
+			var dt = Math.min( 50, now - ( lt || now ) ); lt = now;
+			var k = 1 - Math.exp( -dt / 45 );
+			x += ( mx - x ) * k; y += ( my - y ) * k;
+			var tr = 'translate3d(' + x.toFixed( 1 ) + 'px,' + y.toFixed( 1 ) + 'px,0)';
+			dot.style.transform = tr;
+			if ( badge ) badge.style.transform = tr;
+			if ( plus ) plus.style.transform = tr;
+			if ( soon ) soon.style.transform = tr;
+			var sy = window.scrollY;
+			if ( sy !== lastY ) { settle = now; apply( pick() ); }   // the page moved under a still pointer
+			if ( spin ) { rot += ( sy - lastY ) * 0.35; spin.style.transform = 'rotate(' + rot.toFixed( 1 ) + 'deg)'; }
+			lastY = sy;
+			var moving = Math.abs( mx - x ) > .1 || Math.abs( my - y ) > .1 || now - settle < 300;
+			raf = ( inside && moving ) ? requestAnimationFrame( frame ) : 0;
+			if ( ! raf ) lt = 0;
+		}
+		function wake() { if ( ! raf ) raf = requestAnimationFrame( frame ); }
+		window.addEventListener( 'mousemove', function ( e ) {
+			mx = e.clientX; my = e.clientY;
+			if ( ! inside ) { inside = true; x = mx; y = my; }
+			apply( pick() );
+			wake();
+		}, { passive: true } );
+		window.addEventListener( 'scroll', function () { if ( inside ) { settle = performance.now(); wake(); } }, { passive: true } );
+		document.addEventListener( 'mouseout', function ( e ) { if ( ! e.relatedTarget ) { inside = false; apply( '' ); } } );   // left the window
+		window.addEventListener( 'blur', function () { inside = false; apply( '' ); } );
+		document.addEventListener( 'click', function ( e ) { if ( e.target.closest && e.target.closest( 'details.gr-acc' ) ) { setTimeout( minus, 0 ); setTimeout( function () { apply( pick() ); }, 950 ); } } );   // the layout shifts under a still pointer while it opens or closes
+		// Touch on a hybrid device: hand back to the native behaviour.
+		window.addEventListener( 'pointerdown', function ( e ) { if ( e.pointerType && e.pointerType !== 'mouse' ) { inside = false; apply( '' ); } }, { passive: true } );
+	}
+	/* ---------- Slider pointer movement ----------
+	   'edge':   the closer the pointer is to the left or right edge, the faster the slider scrolls that way; the middle rests.
+	             Speed ramps up with an ease curve to a cap, and starts and stops are smoothed. Stops where it is when the pointer leaves.
+	   'scroll': the pointer position across the slider maps to the scroll position (left edge = first tile, right edge = last).
+	   'drift':  the tiles only lean a little (up to DRIFT px) on top of the real scroll, and ease back when the pointer leaves.
+	   Change POINTER_MODE to switch, or set it to '' to turn both off. */
+	( function () {
+		var POINTER_MODE = 'edge', DRIFT = 48, EDGE = .14;   // EDGE: dead zone at each side, so the first and last tile are easy to reach
+		var DEAD = .2, EDGE_VMAX = 1100, EDGE_TAU = .4;   // edge mode: half-width of the resting middle (share of the width), top speed (px/s), speed smoothing (s)
+		var STIFF = 3.2, VMAX = 1400;   // scroll mode: spring stiffness (rad/s, lower = slower catch-up) and top speed (px/s)
+		var sl = document.querySelector( '.gr-slider' );
+		if ( ! POINTER_MODE || ! sl || reduce || ! window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) return;
+
+		if ( POINTER_MODE === 'drift' ) {
+			var target = 0, cur = 0, raf = 0, lt = 0;
+			var frame = function ( now ) {
+				var dt = Math.min( 50, now - ( lt || now ) ); lt = now;
+				cur += ( target - cur ) * ( 1 - Math.exp( -dt / 260 ) );
+				sl.style.setProperty( '--gr-drift', cur.toFixed( 2 ) + 'px' );
+				if ( ! target && Math.abs( cur ) < .3 ) cur = 0;
+				if ( Math.abs( target - cur ) > .05 ) raf = requestAnimationFrame( frame );
+				else { raf = 0; lt = 0; if ( ! target ) sl.style.removeProperty( '--gr-drift' ); }
+			};
+			var go = function () { if ( ! raf ) raf = requestAnimationFrame( frame ); };
+			sl.addEventListener( 'pointermove', function ( e ) {
+				if ( e.pointerType !== 'mouse' || sl.classList.contains( 'is-dragging' ) ) { target = 0; go(); return; }
+				var r = sl.getBoundingClientRect();
+				target = -( ( e.clientX - r.left ) / r.width - .5 ) * 2 * DRIFT;
+				go();
+			} );
+			sl.addEventListener( 'pointerleave', function () { target = 0; go(); } );
+			return;
+		}
+
+		if ( POINTER_MODE === 'edge' ) {
+			var px = 0, inside = false, run = false, v = 0, rafE = 0, ltE = 0, lx = -1;
+			var frameE = function ( now ) {
+				var dt = Math.min( .05, ( now - ( ltE || now ) ) / 1000 ); ltE = now;
+				var max = sl.scrollWidth - sl.clientWidth, goalV = 0;
+				if ( inside && run ) {
+					var off = px - .5, a = Math.abs( off ), s = Math.min( 1, Math.max( 0, ( a - DEAD ) / ( .5 - DEAD ) ) );
+					goalV = Math.sign( off ) * EDGE_VMAX * s * s * ( 3 - 2 * s );   // smoothstep ease: gentle near the dead zone, full at the edge
+				}
+				v += ( goalV - v ) * ( 1 - Math.exp( -dt / EDGE_TAU ) );   // smoothed speed: gentle starts and stops
+				var pos = sl.scrollLeft, next = pos + v * dt;
+				var room = v > 0 ? max - pos : pos, soft = Math.min( 1, room / 180 );   // slow down into the ends, no jolt
+				if ( v ) next = pos + v * dt * Math.max( .05, soft * soft );
+				next = Math.min( max, Math.max( 0, next ) );
+				sl.scrollLeft = next;
+				if ( ( next <= 0 && v < 0 ) || ( next >= max && v > 0 ) ) v = 0;
+				if ( inside && run || Math.abs( v ) > 3 ) rafE = requestAnimationFrame( frameE );
+				else { rafE = 0; ltE = 0; v = 0; }
+			};
+			var kick = function () { if ( ! rafE ) rafE = requestAnimationFrame( frameE ); };
+			sl.addEventListener( 'pointerenter', function ( e ) { if ( e.pointerType === 'mouse' ) { inside = true; lx = e.clientX; run = false; } } );
+			sl.addEventListener( 'pointermove', function ( e ) {
+				if ( e.pointerType !== 'mouse' ) return;
+				var r = sl.getBoundingClientRect();
+				px = ( e.clientX - r.left ) / r.width;
+				inside = true;
+				if ( e.buttons || sl.classList.contains( 'is-dragging' ) || sl.classList.contains( 'is-gliding' ) ) { run = false; return; }
+				if ( ! run && Math.abs( e.clientX - lx ) < 4 ) return;   // wheel/buttons/keys paused it: resume only on a real pointer movement
+				run = true; lx = e.clientX;
+				kick();
+			} );
+			sl.addEventListener( 'pointerleave', function () { inside = false; kick(); } );
+			[ 'wheel', 'pointerdown', 'keydown', 'touchstart' ].forEach( function ( ev ) { sl.addEventListener( ev, function () { run = false; v = 0; }, { passive: true } ); } );
+			document.querySelectorAll( '.gr-slider-btn' ).forEach( function ( b ) { b.addEventListener( 'click', function () { run = false; v = 0; } ); } );
+			return;
+		}
+
+		// 'scroll': a critically damped spring toward the pointer's target, with a speed cap. Time-based, so it
+		// feels the same at any refresh rate: it eases in, never whips across, and eases out into the stop.
+		var goal = 0, pos = 0, vel = 0, raf2 = 0, lt2 = 0, active = false, lastX = -1;
+		function frame2( now ) {
+			var dt = Math.min( .05, ( now - ( lt2 || now ) ) / 1000 ); lt2 = now;
+			if ( ! active ) { raf2 = 0; lt2 = 0; vel = 0; return; }
+			var max = sl.scrollWidth - sl.clientWidth, g = Math.min( goal, max );
+			pos = sl.scrollLeft;
+			var steps = Math.max( 1, Math.ceil( dt / .008 ) ), h = dt / steps;
+			for ( var k = 0; k < steps; k++ ) {
+				vel += ( STIFF * STIFF * ( g - pos ) - 2 * STIFF * vel ) * h;
+				vel = Math.max( -VMAX, Math.min( VMAX, vel ) );
+				pos += vel * h;
+			}
+			sl.scrollLeft = pos;
+			if ( Math.abs( g - pos ) < .6 && Math.abs( vel ) < 8 ) { sl.scrollLeft = g; active = false; raf2 = 0; lt2 = 0; vel = 0; return; }
+			raf2 = requestAnimationFrame( frame2 );
+		}
+		sl.addEventListener( 'pointermove', function ( e ) {
+			if ( e.pointerType !== 'mouse' || e.buttons || sl.classList.contains( 'is-dragging' ) || sl.classList.contains( 'is-gliding' ) ) return;
+			if ( lastX >= 0 && Math.abs( e.clientX - lastX ) < 4 ) return;   // ignore micro-jitter so a still pointer never fights the buttons or the wheel
+			lastX = e.clientX;
+			var r = sl.getBoundingClientRect();
+			var t = Math.min( 1, Math.max( 0, ( ( e.clientX - r.left ) / r.width - EDGE ) / ( 1 - 2 * EDGE ) ) );
+			goal = t * ( sl.scrollWidth - sl.clientWidth );
+			if ( ! active ) vel = 0;
+			active = true;
+			if ( ! raf2 ) raf2 = requestAnimationFrame( frame2 );
+		} );
+		// Wheel, drag, keys and the arrow buttons take over; the pointer takes back control on its next real movement.
+		[ 'wheel', 'pointerdown', 'keydown', 'touchstart' ].forEach( function ( ev ) { sl.addEventListener( ev, function () { active = false; lastX = -1; }, { passive: true } ); } );
+		var buttons = document.querySelectorAll( '.gr-slider-btn' );
+		buttons.forEach( function ( b ) { b.addEventListener( 'click', function () { active = false; lastX = -1; } ); } );
+	} )();
+} )();

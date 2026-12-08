@@ -1,0 +1,23 @@
+/* Live heat effect: one viewport canvas, white strokes with difference blend like the cursors
+   (dark on the white page, light on black images). Under the page wipe (85) and the cursors (90+). */
+.gr-heat {
+	position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 80;
+	pointer-events: none;
+	mix-blend-mode: difference;
+}
+/* Colour layer under the dots and lines: normal blend so blue stays blue (user's choice). Half resolution, stretched. */
+.gr-heat--color { z-index: 79; mix-blend-mode: normal; }
+
+/* "Delete heatmap": small pill fixed bottom right, same look and blend as the Contact pill */
+.gr-heat-clear {
+	position: fixed; right: var(--gr-gutter); bottom: var(--gr-gutter); z-index: 81; margin: 0;
+	mix-blend-mode: difference;
+	opacity: 0; visibility: hidden; transform: translateY(8px);
+	transition: opacity .4s var(--gr-ease), transform .4s var(--gr-ease), visibility 0s .4s;
+}
+.gr-heat-clear.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.gr-heat-clear button {
+	display: inline-block; padding: 11px 20px; border: 0; border-radius: 999px;   /* same size as the Contact pill */
+	background: #fff; color: #000; cursor: pointer;
+	font: 500 var(--t-small)/1 var(--wp--preset--font-family--mono); text-transform: uppercase;
+}

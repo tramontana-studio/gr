@@ -1,0 +1,188 @@
+/* ------------------------------------------------------------------
+   Case study modules (.gr-m-*)
+   Every module sits on the page grid from site.css (side margin + 12/6/4 columns)
+   and uses the type roles and spacing scale defined there.
+------------------------------------------------------------------ */
+:root {
+	--gr-m-space: clamp(96px, 11vw, 168px);     /* between two modules */
+	--gr-band-pad: clamp(80px, 11vw, 168px);    /* inside a colour band */
+}
+
+/* The grid, shared by all modules */
+.gr-m {
+	container-type: inline-size;   /* lets children size themselves in columns (--col) */
+	--col: calc((100cqw - (var(--grid-cols) - 1) * var(--grid-gutter)) / var(--grid-cols));
+}
+.gr-m-intro, .gr-m-text, .gr-m-split, .gr-m-quote, .gr-m-media:not(.is-full), .gr-m-device,
+.gr-m-mosaic, .gr-m-film, .gr-m-awards, .gr-m-stagger {
+	display: grid;
+	grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+	column-gap: var(--grid-gutter);
+	padding-inline: var(--gr-gutter);
+	align-content: start;
+}
+.gr-m-screens, .gr-m-masonry { padding-inline: var(--gr-gutter); }
+.gr-m > * { grid-column: 1 / -1; min-width: 0; }
+
+/* Rhythm: one space between modules; colour bands carry their own padding */
+:where(.gr-case__content, .is-root-container) > .gr-m + .gr-m { margin-top: var(--gr-m-space); }
+.gr-m-band { padding-block: var(--gr-band-pad); }
+:where(.gr-case__content, .is-root-container) > .gr-m-band + .gr-m-band { margin-top: 0; }   /* bands stack without a white gap */
+.gr-case__content > .gr-m:last-child { margin-bottom: var(--gr-m-space); }
+.gr-case__content > .gr-m-band:last-child { margin-bottom: 0; }
+
+/* ---------- Media placeholder (Cover block with the class gr-ph) ---------- */
+.wp-block-cover.gr-ph {
+	min-height: 0 !important; padding: 0; aspect-ratio: 16 / 9;
+	background: var(--gr-grey); overflow: hidden;
+}
+.gr-m-band .wp-block-cover.gr-ph { background: rgba(128, 128, 128, .3); }   /* reads on any band colour, light or dark */
+.gr-ph .wp-block-cover__inner-container:empty { display: none; }
+/* Formats: block styles on the cover (sidebar › Styles) */
+.wp-block-cover.gr-ph.is-style-square    { aspect-ratio: 1; }
+.wp-block-cover.gr-ph.is-style-wide      { aspect-ratio: 2 / 1; }
+.wp-block-cover.gr-ph.is-style-landscape { aspect-ratio: 3 / 2; }
+.wp-block-cover.gr-ph.is-style-video     { aspect-ratio: 16 / 9; }
+.wp-block-cover.gr-ph.is-style-panorama  { aspect-ratio: 12 / 5; }
+.wp-block-cover.gr-ph.is-style-portrait  { aspect-ratio: 3 / 4; }
+.wp-block-cover.gr-ph.is-style-tall      { aspect-ratio: 9 / 16; }
+.wp-block-cover.gr-ph.is-style-phone     { aspect-ratio: 9 / 19.5; border-radius: clamp(14px, 1.6vw, 28px); }
+.wp-block-cover.gr-ph.is-style-long      { aspect-ratio: 1 / 3; }
+.wp-block-cover.gr-ph.is-style-logo      { aspect-ratio: 3 / 1; }
+
+/* ---------- Intro: title, text, facts ---------- */
+.gr-m-intro { padding-top: clamp(160px, 22vw, 315px); }
+.gr-m-intro__title {
+	grid-column: 1 / span 5; margin: 0;
+	font: 500 var(--t-title)/var(--lh-display) var(--wp--preset--font-family--sans); letter-spacing: -0.015em;
+}
+.gr-m-intro__text { grid-column: 7 / -1; font-size: var(--t-body); line-height: var(--lh-text); padding-top: .35em; }
+.gr-m-facts {
+	grid-column: 1 / -1; display: grid; grid-template-columns: subgrid;
+	margin-top: var(--space-xl); row-gap: var(--space-m);
+}
+.gr-m-fact { grid-column: span 3; font: 500 var(--t-small)/var(--lh-text) var(--wp--preset--font-family--mono); text-transform: uppercase; }
+.gr-m-fact__label { opacity: .45; }
+
+/* ---------- Media ---------- */
+:where(.gr-m-media.is-full) .gr-ph { aspect-ratio: 12 / 5; }
+
+/* ---------- Text ---------- */
+.gr-m-text > * { grid-column: 4 / span 6; }
+.gr-m-text p, .gr-m-split__body p { font-size: var(--t-body); line-height: var(--lh-text); }
+.gr-m-text p + p, .gr-m-split__body p + p, .gr-m-text p + h2, .gr-m-text p + h3 { margin-top: 1em; }
+.gr-m-text h2, .gr-m-text h3 { margin: 0 0 .5em; font: 500 var(--t-large)/var(--lh-heading) var(--wp--preset--font-family--sans); }
+.gr-m-split__title { grid-column: 1 / span 5; font: 500 var(--t-large)/var(--lh-heading) var(--wp--preset--font-family--sans); letter-spacing: -0.01em; }
+.gr-m-split__body { grid-column: 7 / -1; }
+
+/* ---------- Statement ---------- */
+.gr-m-quote__text { grid-column: 1 / span 9; font: 400 var(--t-title)/var(--lh-display) var(--wp--preset--font-family--serif); }
+.gr-m-quote__cite { grid-column: 1 / span 9; margin-top: var(--space-m) !important; font: 500 var(--t-small)/var(--lh-text) var(--wp--preset--font-family--mono); text-transform: uppercase; }
+
+/* ---------- Screens on colour: centred row, each screen 2 columns wide (3 for wider formats) ---------- */
+.gr-m-screens__row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-l) var(--grid-gutter); }
+.gr-m-screens__row > .gr-ph { flex: 0 0 calc(2 * var(--col) + var(--grid-gutter)); }
+.gr-m-screens__row > .gr-ph:not(.is-style-phone):not(.is-style-tall):not(.is-style-long) { flex-basis: calc(3 * var(--col) + 2 * var(--grid-gutter)); }
+
+/* ---------- Device: large centred media, stacked ---------- */
+.gr-m-device { row-gap: var(--space-xl); }
+.gr-m-device > * { grid-column: 3 / span 8; }
+:where(.gr-m-device) .gr-ph { aspect-ratio: 4 / 3; }
+
+/* ---------- Mosaic: squares 3 columns, Wide 6 columns ---------- */
+.gr-m-mosaic { row-gap: var(--grid-gutter); }
+.gr-m-mosaic > .gr-ph { grid-column: span 3; aspect-ratio: 1; }
+.gr-m-mosaic > .gr-ph.is-style-wide { grid-column: span 6; aspect-ratio: auto; }   /* height follows the squares in its row */
+.gr-m-mosaic > .gr-ph.is-style-landscape, .gr-m-mosaic > .gr-ph.is-style-video { grid-column: span 6; }
+
+/* ---------- Masonry: three columns of mixed formats ---------- */
+.gr-m-masonry { columns: 3; column-gap: var(--grid-gutter); }
+.gr-m-masonry > * { break-inside: avoid; margin: 0 0 var(--grid-gutter) !important; }
+.gr-m-masonry > .gr-ph { aspect-ratio: 3 / 4; display: flex; width: 100%; }
+
+/* ---------- Film with caption ---------- */
+.gr-m-film__caption { grid-column: 1 / span 6; margin-top: var(--space-m); font-size: var(--t-body); line-height: var(--lh-text); }
+.gr-m-film__title { font-weight: 600; }
+.gr-m-film__title + p { margin-top: .6em !important; }
+.gr-case__content > .gr-m-film + .gr-m-film { margin-top: var(--space-xl); }
+
+/* ---------- Awards: rows of logo + lines, columns 4–9 ---------- */
+.gr-m-awards { row-gap: var(--space-l); }
+.gr-m-awards > * { grid-column: 4 / span 6; }
+.gr-m-awards__label { padding-top: 0; }
+.gr-m-awards__row { display: grid; grid-template-columns: subgrid; align-items: start; }
+.gr-m-awards__row > .gr-ph { grid-column: 1 / span 2; }
+.gr-m-awards__text { grid-column: 4 / span 3; font-size: var(--t-body); line-height: var(--lh-text); }
+.gr-m-awards__text p + p { margin-top: .6em; }
+
+/* ---------- Image slider (reuses the homepage slider) ---------- */
+.gr-works.gr-m-slider { margin-top: 0; --tile-span: 8; }
+:where(.gr-case__content, .is-root-container) > .gr-m + .gr-works.gr-m-slider { margin-top: var(--gr-m-space); }
+.gr-m-slider .gr-tile .gr-ph { aspect-ratio: 3 / 2; }
+
+/* ---------- Staggered images on colour ---------- */
+.gr-m-stagger { row-gap: var(--space-xl); }
+.gr-m-stagger > .gr-ph { grid-column: 2 / span 7; aspect-ratio: 9 / 16; }
+.gr-m-stagger > .gr-ph:nth-of-type(even) { grid-column: 5 / span 7; }
+.gr-m-stagger > .gr-ph.is-style-video, .gr-m-stagger > .gr-ph.is-style-panorama, .gr-m-stagger > .gr-ph.is-style-wide { grid-column: 1 / -1; }
+.gr-m-stagger > p { grid-column: 2 / span 6; margin-bottom: calc(var(--space-m) - var(--space-xl)) !important; font-size: var(--t-small); line-height: var(--lh-text); }
+
+/* ---------- Next project ---------- */
+.gr-next { margin-top: var(--gr-m-space); }
+.gr-next .gr-section-label { margin-top: 0; display: flex; }
+.gr-next__link { padding: var(--space-l) var(--gr-gutter) 0; margin: 0; }
+.gr-next__link a {
+	display: inline-flex; align-items: center; gap: .4em; text-decoration: none;
+	font: 500 var(--t-display)/var(--lh-display) var(--wp--preset--font-family--sans); letter-spacing: -0.015em;
+}
+.gr-next__arrow {
+	width: .7em; height: .7em; flex: none; background: currentColor;
+	-webkit-mask: url("icons/arrow.svg") center / contain no-repeat; mask: url("icons/arrow.svg") center / contain no-repeat;
+	transition: transform var(--gr-fast) var(--gr-ease);
+}
+.gr-next__link a:hover .gr-next__arrow { transform: translateX(.18em); }
+.gr-case .gr-contact .gr-section-label { margin-top: var(--gr-m-space); }
+
+/* ---------- Tablet (6 columns) ---------- */
+@media (max-width: 1024px) {
+	.gr-m-intro__title { grid-column: 1 / -1; }
+	.gr-m .gr-m-intro__text { grid-column: 1 / span 5; padding-top: 0; margin-top: var(--space-m); }
+	.gr-m-facts { margin-top: var(--space-l); }
+	.gr-m-text > * { grid-column: 1 / span 5; }
+	.gr-m-split__title { grid-column: 1 / -1; margin-bottom: var(--space-m); }
+	.gr-m-split__body { grid-column: 1 / span 5; }
+	.gr-m-quote__text, .gr-m-quote__cite { grid-column: 1 / -1; }
+	.gr-m-device > * { grid-column: 1 / -1; }
+	.gr-m-film__caption { grid-column: 1 / span 5; }
+	.gr-m-awards > * { grid-column: 1 / -1; }
+	.gr-m-awards__text { grid-column: 3 / -1; }
+	.gr-m-stagger > .gr-ph, .gr-m-stagger > .gr-ph:nth-of-type(even) { grid-column: 1 / span 4; }
+	.gr-m-stagger > .gr-ph:nth-of-type(even) { grid-column: 3 / span 4; }
+	.gr-m-stagger > p { grid-column: 1 / span 4; }
+	.gr-works.gr-m-slider { --tile-span: 5; }
+}
+
+/* ---------- Mobile (4 columns) ---------- */
+@media (max-width: 767px) {
+	.gr-m .gr-m-intro__text { grid-column: 1 / -1; }
+	.gr-m-fact { grid-column: span 2; }
+	.gr-m-text > *, .gr-m-split__body, .gr-m-film__caption { grid-column: 1 / -1; }
+	.gr-m-screens__row { gap: var(--space-m) var(--grid-gutter); }
+	.gr-m-screens__row > .gr-ph:not(.is-style-phone):not(.is-style-tall):not(.is-style-long) { flex-basis: 100%; }
+	.gr-m-mosaic > .gr-ph { grid-column: span 2; }
+	.gr-m-mosaic > .gr-ph.is-style-wide, .gr-m-mosaic > .gr-ph.is-style-landscape, .gr-m-mosaic > .gr-ph.is-style-video { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
+	.gr-m-masonry { columns: 2; }
+	.gr-m-awards__row > .gr-ph { grid-column: 1 / span 2; }
+	.gr-m-awards__text { grid-column: 1 / -1; margin-top: var(--space-s); }
+	.gr-m-stagger > .gr-ph, .gr-m-stagger > .gr-ph:nth-of-type(even) { grid-column: 1 / span 3; }
+	.gr-m-stagger > .gr-ph:nth-of-type(even) { grid-column: 2 / span 3; }
+	.gr-m-stagger > p { grid-column: 1 / -1; }
+	.gr-works.gr-m-slider { --tile-span: 3; }
+}
+
+/* ---------- Editor: show empty placeholders with their format ---------- */
+.editor-styles-wrapper .wp-block-cover.gr-ph .components-placeholder { min-height: 0; height: 100%; background: transparent; box-shadow: none; }
+
+/* ---------- Homepage tiles: the whole tile opens its case study (drag still scrolls: site.js cancels the click) ---------- */
+.gr-tile { position: relative; }
+.gr-tile__title a:not([href="#"])::after { content: ""; position: absolute; inset: 0; }
