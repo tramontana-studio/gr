@@ -563,11 +563,11 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 @media (hover: hover) and (pointer: fine) {
 	.gr-tile:hover .gr-tile__media > svg.gr-bb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.1s cubic-bezier(.3, .2, .2, 1); }
 	.gr-tile:hover .gr-tile__media > svg.gr-rb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.5s cubic-bezier(.3, .2, .2, 1); }
-	.gr-tile:hover .gr-tile__media > svg.gr-hb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 2.6s cubic-bezier(.3, .2, .2, 1); }
+	.gr-tile:hover .gr-tile__media > svg.gr-hb { transform: none; }   /* Handelsblatt: no tile zoom, only its own element animations */
 }
 @media (max-width: 767px) {
 	.gr-tile__media > svg.gr-bb, .gr-tile__media > svg.gr-rb, .gr-tile__media > svg.gr-hb { transition: filter var(--gr-slow) var(--gr-ease), transform 1.2s var(--gr-ease); }
 	.gr-tile.is-center .gr-tile__media > svg.gr-bb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.1s cubic-bezier(.3, .2, .2, 1); }
 	.gr-tile.is-center .gr-tile__media > svg.gr-rb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.5s cubic-bezier(.3, .2, .2, 1); }
-	.gr-tile.is-center .gr-tile__media > svg.gr-hb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 2.6s cubic-bezier(.3, .2, .2, 1); }
+	.gr-tile.is-center .gr-tile__media > svg.gr-hb { transform: none; }
 }
