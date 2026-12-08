@@ -55,63 +55,6 @@
 		measure();
 	}
 
-	/* ---------- Touch: page scrolling with a softer, slower, higher-friction feel ----------
-	   The page stops scrolling natively on touch (touch-action: pan-x leaves horizontal swipes to the slider) and follows the
-	   finger through a short easing, so a drag is smooth; on release it keeps gliding and slows down quickly (friction). */
-	if ( ! reduce && ! finePointer && 'PointerEvent' in window ) {
-		var T_GAIN = 0.85,        // how far the page moves per px of finger travel (<1: a bit slower)
-			T_FOLLOW = 85,        // ms time constant while the finger is down (higher = softer)
-			T_GLIDE = 260,        // ms time constant after release; also the friction: glide distance = speed * T_FRICTION
-			T_FRICTION = 300, T_VMAX = 3.5;
-		var tdpr = window.devicePixelRatio || 1;
-		var tcur = window.scrollY, ttar = tcur, tlast = 0, traf = 0, tmax = 0, ttau = T_FOLLOW;
-		var tid = -1, tsy = 0, tstart = 0, tpts = [], tdragging = false, tmoved = false;
-		function tmeasure() { tmax = Math.max( 0, root.scrollHeight - window.innerHeight ); }
-		function tclamp( v ) { return Math.max( 0, Math.min( tmax, v ) ); }
-		function ttick( now ) {
-			var dt = Math.min( 50, tlast ? now - tlast : 16.7 ); tlast = now;
-			tcur += ( ttar - tcur ) * ( 1 - Math.exp( -dt / ttau ) );
-			var done = Math.abs( ttar - tcur ) < 0.1 && ! tdragging;
-			if ( done ) tcur = ttar;
-			window.scrollTo( 0, Math.round( tcur * tdpr ) / tdpr );
-			if ( done ) { traf = 0; tlast = 0; return; }
-			traf = requestAnimationFrame( ttick );
-		}
-		function tgo() { if ( ! traf ) { tlast = 0; traf = requestAnimationFrame( ttick ); } }
-		root.classList.add( 'gr-touch-scroll' );
-		window.addEventListener( 'pointerdown', function ( e ) {
-			if ( e.pointerType === 'mouse' || ( tid !== -1 && e.pointerId !== tid ) ) return;
-			tid = e.pointerId; tmeasure();
-			if ( ! traf ) tcur = ttar = window.scrollY; else ttar = tcur;   // a touch stops a glide where it is
-			tsy = e.clientY; tstart = tcur; tpts = [ { y: e.clientY, t: e.timeStamp } ];
-			tdragging = true; tmoved = false; ttau = T_FOLLOW;
-		}, { passive: true } );
-		window.addEventListener( 'pointermove', function ( e ) {
-			if ( e.pointerId !== tid || ! tdragging ) return;
-			var dy = e.clientY - tsy;
-			if ( ! tmoved && Math.abs( dy ) < 3 ) return;
-			tmoved = true;
-			ttar = tclamp( tstart - dy * T_GAIN );
-			tpts.push( { y: e.clientY, t: e.timeStamp } );
-			while ( tpts.length > 2 && e.timeStamp - tpts[ 0 ].t > 100 ) tpts.shift();
-			tgo();
-		}, { passive: true } );
-		function tend( e, cancelled ) {
-			if ( e.pointerId !== tid ) return;
-			tid = -1; tdragging = false;
-			if ( cancelled || ! tmoved ) { if ( traf ) ttar = tcur; return; }   // the browser took over (a horizontal swipe), or a tap
-			var a = tpts[ 0 ], b = tpts[ tpts.length - 1 ], v = 0;
-			if ( b.t > a.t && e.timeStamp - b.t < 80 ) v = Math.max( -T_VMAX, Math.min( T_VMAX, -( b.y - a.y ) / ( b.t - a.t ) * T_GAIN ) );
-			ttau = T_GLIDE;
-			ttar = tclamp( ttar + v * T_FRICTION );
-			tgo();
-		}
-		window.addEventListener( 'pointerup', function ( e ) { tend( e, false ); }, { passive: true } );
-		window.addEventListener( 'pointercancel', function ( e ) { tend( e, true ); }, { passive: true } );
-		window.addEventListener( 'scroll', function () { if ( ! traf ) tcur = ttar = window.scrollY; }, { passive: true } );   // anchors, keyboard, find-in-page
-		window.addEventListener( 'resize', tmeasure );
-	}
-
 	// Anchor links (e.g. Contact) glide to their section.
 	document.addEventListener( 'click', function ( e ) {
 		var a = e.target.closest && e.target.closest( 'a[href^="#"]' );

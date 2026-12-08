@@ -408,6 +408,3 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	.gr-js .gr-w { opacity: 1; transform: none; filter: none; }
 	.gr-js .gr-about__panel::before { filter: none; transform: none; }
 }
-
-/* Touch: vertical page scrolling is driven by motion.js (softer, more friction); horizontal swipes stay native for the slider */
-html.gr-touch-scroll, html.gr-touch-scroll body, html.gr-touch-scroll .gr-slider { touch-action: pan-x pinch-zoom; }
