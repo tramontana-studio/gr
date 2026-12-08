@@ -305,7 +305,7 @@
 			var t = document.elementFromPoint( mx, my );   // cursors have pointer-events: none, so this is the page element
 			if ( ! t ) return 'dot';
 			if ( panel && panel.contains( t ) ) return 'badge';
-			if ( slider && slider.contains( t ) && ! t.closest( 'a, button' ) ) return 'plus';   // over the slider tiles: the + in a circle
+			if ( slider && slider.contains( t ) && ! t.closest( 'button' ) ) return 'plus';   // over the slider tiles: the + in a circle
 			if ( t.closest( '.gr-acc summary' ) ) return 'plus';
 			var acc = t.closest( 'details.gr-acc' );
 			if ( acc && acc.open && ! acc.classList.contains( 'is-closing' ) && ! t.closest( 'a, button' ) ) return 'plus';   // the whole open item closes on click
