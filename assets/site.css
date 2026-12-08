@@ -90,7 +90,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 /* Intro */
 .gr-intro { padding: 315px var(--gr-gutter) 0; }
 .gr-intro__text {
-	grid-column: 1 / span 9;   /* desktop: 75% of the page, 9 of 12 columns (user, 2026-12-09) */
+	grid-column: 1 / span 8;   /* desktop: 8 of 12 columns (user, 2026-12-09) */
 	font: 400 calc(var(--t-title) * 1.15)/var(--lh-display) var(--wp--preset--font-family--serif);   /* a bit bigger than the title step (user): 55px at 1440, 41px at 375 */
 }
 
@@ -149,8 +149,8 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-acc[open] summary::before { transform: rotate(45deg); }
 .gr-acc[open] summary::after { transform: rotate(135deg); }   /* open: + turns into x */
 .gr-acc__desc, .gr-acc__list { font-size: var(--t-body); line-height: var(--lh-text); }
-.gr-acc__desc { grid-column: 1 / span 9; padding-bottom: 1.2em; }   /* desktop: 75% of the page, 9 of 12 columns (user, 2026-12-09) */
-.gr-acc__list { grid-column: 1 / span 9; list-style: none; padding: 0 0 var(--space-l) !important; }
+.gr-acc__desc { grid-column: 1 / span 8; padding-bottom: 1.2em; }   /* desktop: 8 of 12 columns (user, 2026-12-09) */
+.gr-acc__list { grid-column: 1 / span 8; list-style: none; padding: 0 0 var(--space-l) !important; }
 .gr-acc__list li { position: relative; margin-bottom: .36em; padding-left: 1.65em; }
 .gr-acc__list li::before { position: absolute; left: 0; top: .25em; width: 1em; height: 1em; }   /* arrow flush with the paragraph, centred on the first line */
 
