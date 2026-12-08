@@ -5,9 +5,9 @@
  * and hotter the halo gets: it starts blue, then cyan, green, yellow and finally red appear from the centre
  * (classic heatmap colours). Halos blend normally so the colours stay true; the dots and lines keep the
  * difference blend of the cursors. Each new spot is joined to the previous one by a line that draws itself in.
- *   mouse: the pointer rests within 8px for 1s (moving, scrolling or leaving the window ends the spot; after a
+ *   mouse: a click, or the pointer resting within 8px for 1s, (moving, scrolling or leaving the window ends the spot; after a
  *          page scroll the mouse has to move, by any amount, before the next spot);
- *   touch: touch and hold grows a hotspot under the finger (full after 3s); a quick tap leaves nothing;
+ *   touch: touch and hold grows a hotspot under the finger (full after 3s); a quick tap leaves a small blue spot;
  *          any finger movement (scrolling, swiping the slider) makes no spot.
  * Spots are pinned to the page: they scroll with it, but ignore the slider and the accordion. The canvases are
  * part of the page (absolute, a band around the viewport), so the browser scrolls them together with the content:
@@ -245,10 +245,13 @@
 			if ( scrolling ) { movedWhileScrolling = true; return; }
 			if ( ox < 0 || Math.abs( lx - ox ) > MOUSE_PX || Math.abs( ly - oy ) > MOUSE_PX ) arm( lx, ly );
 		}, { passive: true } );
-		// A click counts as the mouse being here (also covers a pointer that never moved since the page loaded).
+		// A click makes a spot right away (user, 2026-12-08); it keeps growing while the mouse stays there.
 		document.addEventListener( 'mousedown', function ( e ) {
+			if ( e.button !== 0 ) return;
 			lx = e.clientX; ly = e.clientY;
-			if ( ! scrolling && ! cur ) arm( lx, ly );
+			end();
+			ox = lx; oy = ly;
+			cur = addSpot( lx, ly, MOUSE_MS );
 		}, { passive: true } );
 		// Only the page scrolling under the pointer ends the spot. A pointer that stayed completely still while the
 		// page scrolled makes no new dot (the user's choice); one that moved meanwhile gets its timer as soon as the
@@ -295,7 +298,11 @@
 		}, { passive: true } );
 		document.addEventListener( 'touchend', function () {
 			if ( ! pressing ) return;
-			cancel();   // a quick tap (released before HOLD_MS) makes no spot (user, 2026-12-08); a hold freezes its spot
+			if ( holdT && performance.now() - t0 < HOLD_MS ) {   // quick tap: small blue spot, done growing
+				clearTimeout( holdT ); holdT = 0;
+				freeze( addSpot( x0, y0, 0, { min: 0, full: HOLD_FULL } ) );
+			}
+			cancel();
 		}, { passive: true } );
 		document.addEventListener( 'touchcancel', cancel, { passive: true } );
 		document.addEventListener( 'visibilitychange', function () { if ( document.hidden ) cancel(); } );
