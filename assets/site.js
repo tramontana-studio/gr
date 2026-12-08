@@ -162,14 +162,13 @@
 		window.addEventListener( 'load', queue );
 		queue();
 
-		/* ---------- ROLF BENZ tile: type the spec card out character by character (all lines in parallel) ----------
-		   Per-character <tspan>s are hidden through their fill (works in every browser, unlike animating tspan opacity) and shown by timers. */
+		/* ---------- ROLF BENZ tile: the spec card types out fast (all lines in parallel) at the start of the sequence ----------
+		   Per-character <tspan>s are hidden through their fill (works in every browser) and shown by timers. */
 		( function () {
-			var tile = null, timers = [];
-			slider.querySelectorAll( '.gr-rb' ).forEach( function ( svg ) { tile = svg.closest( '.gr-tile' ); } );
-			if ( ! tile ) return;
-			var svg = tile.querySelector( '.gr-rb' ), rows = svg.querySelectorAll( 'text' ), active = false, STEP = 50, START = 400;
-			function stop() { timers.forEach( clearTimeout ); timers = []; svg.classList.remove( 'is-typing' ); rows.forEach( function ( r ) { r.querySelectorAll( '.gr-rb__ch' ).forEach( function ( c ) { c.classList.remove( 'on' ); } ); } ); }
+			var svg = slider.querySelector( '.gr-rb' );
+			if ( ! svg ) return;
+			var tile = svg.closest( '.gr-tile' ), rows = svg.querySelectorAll( '.gr-rb__row' ), active = false, STEP = 14, START = 150, timers = [];
+			function stop() { timers.forEach( clearTimeout ); timers = []; svg.classList.remove( 'is-typing' ); svg.querySelectorAll( '.gr-rb__ch.on' ).forEach( function ( c ) { c.classList.remove( 'on' ); } ); }
 			function start() {
 				stop();
 				svg.classList.add( 'is-typing' );
