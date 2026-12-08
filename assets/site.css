@@ -450,16 +450,14 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 
 /* Babor tile: layered SVG (inc/tile-babor.php). The photo drifts across the wide shot; the three buttons pop in, then each reacts. */
 .gr-bb { width: 100%; height: 100%; }
-.gr-bb__photo { transform-origin: 500px 625px; transition: transform 2.4s cubic-bezier(.45, .05, .25, 1); }   /* zoom from the centre; same transition in and out, so hover and leave mirror each other */
+.gr-bb__photo { transform-origin: 500px 625px; }   /* zoom from the centre; same transition in and out, so hover and leave mirror each other */
 .gr-bb text { fill: #111; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .gr-bb__card { opacity: 0; }
 .gr-bb__pop, .gr-bb__prod, .gr-bb__star, .gr-bb__line { transform-box: fill-box; transform-origin: center; }
 @keyframes gr-bb-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
 @media (hover: hover) and (pointer: fine) {
-	.gr-tile:hover .gr-bb__photo { transform: scale(1.1); }
 }
 @media (max-width: 767px) {
-	.gr-tile.is-center .gr-bb__photo { transform: scale(1.1); }
 }
 @keyframes gr-bb-away { to { opacity: 0; transform: scale(.4); } }
 @keyframes gr-bb-photo { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
@@ -556,5 +554,3 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-hb.gr-reset, .gr-hb.gr-reset *, .gr-bb.gr-reset, .gr-bb.gr-reset * { transition: none !important; animation: none !important; }
 
 
-/* Babor: one smooth zoom (the photo, from the centre); the tile-wide hover zoom would stack a second, abrupt one on top */
-.gr-tile:hover .gr-tile__media > svg.gr-bb { transform: none; }
