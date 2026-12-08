@@ -197,7 +197,7 @@
 			/* Babor: the heart's circle grows into the product card (rect + heart tweened through attributes). */
 			function morph( svg ) {
 				var rect = svg.querySelector( '.gr-bb__morph' ), heart = svg.querySelector( '.gr-bb__hearticon' ), raf = 0, timer = 0, DELAY = 250, DUR = 900;
-				var F = { x: 442, y: 567, w: 116, h: 116, rx: 58, hx: 500, hy: 625, hs: .53 }, T = { x: 293.5, y: 257.5, w: 413, h: 735, rx: 4, hx: 628.8, hy: 325.4, hs: .35 };
+				var F = { x: 442, y: 567, w: 116, h: 116, rx: 58, hx: 500, hy: 625, hs: .53 }, T = { x: 275.8, y: 226, w: 448.4, h: 798, rx: 4, hx: 639.9, hy: 299.7, hs: .38 };
 				function set( k ) {
 					rect.setAttribute( 'x', lerp( F.x, T.x, k ) ); rect.setAttribute( 'y', lerp( F.y, T.y, k ) );
 					rect.setAttribute( 'width', lerp( F.w, T.w, k ) ); rect.setAttribute( 'height', lerp( F.h, T.h, k ) ); rect.setAttribute( 'rx', lerp( F.rx, T.rx, k ) );
