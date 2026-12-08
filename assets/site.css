@@ -230,10 +230,10 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 	.gr-contact__lead { grid-column: 1 / -1; order: 1; max-width: 280px; }
 	.gr-contact__links { order: 2; margin-top: 45px; }
 	.gr-contact__note { grid-column: 1 / -1; order: 3; margin-top: 30px !important; }
-	/* Accordion rows: about 82px tall, titles the same size as the client list, thin 22px plus at the right margin */
+	/* Accordion rows: top/bottom padding 2/3 of the earlier 28px (user, 2026-12-08), about 82px tall before, titles the same size as the client list, thin 22px plus at the right margin */
 	.gr-services .gr-section-label { margin-bottom: 28px; }
 	:root { --t-list: calc(var(--step-1) * 1.1); }   /* one size for the accordion titles and the clients list; the longest title still fits one line */
-	.gr-acc summary { padding: 28px 40px 28px 0; font-size: var(--t-list); line-height: var(--lh-display); }
+	.gr-acc summary { padding: calc(28px * 2 / 3) 40px calc(28px * 2 / 3) 0; font-size: var(--t-list); line-height: var(--lh-display); }
 	.gr-inline-list { font-size: var(--t-list); }
 	.gr-about__panel { aspect-ratio: 5 / 8; }   /* portrait on a phone: head in the upper part, the black jacket behind the text */
 	/* Tight portrait crop: the head fills about half of the panel width, the black jacket runs behind the text */
