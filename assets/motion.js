@@ -292,8 +292,7 @@
 		// Slider: filled white disc, difference blend; the plus is drawn black so it is "cut out" (44px like the arrow buttons).
 		var plus = slider ? makeCursor( 'gr-cursor--slider',
 			'<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#fff"/><g class="gr-cursor__plus"><path d="M12 22h20M22 12v20" stroke="#000" stroke-width="1.2"/></g></svg>' ) : null;
-		// Slider: a pill like the Contact button, no link ("portfolio coming soon").
-		var soon = slider ? makeCursor( 'gr-cursor--soon', '<span>Coming<br>soon</span>' ) : null;
+		var soon = null;   // the "Coming soon" cursor over the slider was removed; the default dot shows there
 		// Default: 14px white dot, difference blend; grows on links and buttons.
 		var dot = makeCursor( 'gr-cursor--dot', '<span></span>' );
 		root.classList.add( 'gr-cursors' );   // CSS drops the accordion's own +/- icon on desktop when this is set
@@ -305,7 +304,6 @@
 			var t = document.elementFromPoint( mx, my );   // cursors have pointer-events: none, so this is the page element
 			if ( ! t ) return 'dot';
 			if ( panel && panel.contains( t ) ) return 'badge';
-			if ( slider && slider.contains( t ) ) return 'soon';
 			if ( t.closest( '.gr-acc summary' ) ) return 'plus';
 			var acc = t.closest( 'details.gr-acc' );
 			if ( acc && acc.open && ! acc.classList.contains( 'is-closing' ) && ! t.closest( 'a, button' ) ) return 'plus';   // the whole open item closes on click

@@ -188,7 +188,7 @@
 
 		/* ---------- Animated tiles (Handelsblatt, Babor) ----------
 		   .is-active on the tile runs its CSS animations (hover with a fine pointer, or centred on a phone).
-		   On leave the animation is frozen where it is and the resting state (a pristine copy of the artwork) fades in on top of it, then everything underneath is reset. */
+		   On leave it just stops and returns to rest, like the Rolf Benz tile. */
 		( function () {
 			var fine = window.matchMedia( '(hover: hover) and (pointer: fine)' ), calm = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 			function ease( t ) { return t < .5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2; }
@@ -222,50 +222,23 @@
 			}
 
 			slider.querySelectorAll( '.gr-hb, .gr-bb' ).forEach( function ( svg ) {
-				var tile = svg.closest( '.gr-tile' ), pristine = svg.cloneNode( true ), frozen = [], copy = null, fade = null, active = false;
-				var extra = svg.classList.contains( 'gr-bb' ) ? morph( svg ) : null;
+				var tile = svg.closest( '.gr-tile' ), anims = [], active = false, extra = svg.classList.contains( 'gr-bb' ) ? morph( svg ) : null, OUT = 300, IN = 400;
 				function want() { return tile.classList.contains( 'is-live' ) || ( tile.matches( ':hover' ) && fine.matches ); }
-				function cleanup() {   /* drop the frozen frame and the fading copy; the live artwork is back at rest */
-					if ( fade ) { fade.cancel(); fade = null; }
-					if ( copy ) { copy.remove(); copy = null; }
-					if ( svg.style.transform ) {   /* drop the held zoom instantly (the copy is already at rest), keep the colour -> grey transition */
-						svg.style.removeProperty( 'transform' ); svg.style.transition = 'filter var(--gr-slow) var(--gr-ease)';
-						setTimeout( function () { svg.style.removeProperty( 'transition' ); }, 50 );
-					}
-					svg.style.removeProperty( 'filter' );   /* colour -> grey settles with the normal CSS transition once the crossfade is over */
-					frozen.forEach( function ( c ) { c.cancel(); } ); frozen = [];
+				function cancel() { anims.forEach( function ( a ) { a.onfinish = null; a.cancel(); } ); anims = []; svg.style.removeProperty( 'filter' ); svg.querySelectorAll( '.gr-bb__photo, .gr-hb__photo' ).forEach( function ( p ) { p.style.removeProperty( 'transition' ); } ); }
+				function reset() {   /* back to the resting artwork, instantly (nothing transitions while this class is on) */
+					tile.classList.remove( 'is-active' );
 					if ( extra ) extra.reset();
+					svg.classList.add( 'gr-reset' );
+					void svg.getBoundingClientRect();
+					svg.classList.remove( 'gr-reset' );
 				}
 				function enter() {
-					cleanup();
+					cancel(); reset();
 					tile.classList.add( 'is-active' );
 					if ( extra ) extra.forward();
 				}
-				function leave() {
-					if ( extra ) extra.freeze();
-					if ( calm.matches || ! svg.getAnimations || ! svg.animate ) { tile.classList.remove( 'is-active' ); cleanup(); return; }
-					svg.getAnimations( { subtree: true } ).forEach( function ( a ) {   /* hold the current frame */
-						if ( a.animationName === undefined ) return;
-						var t = a.effect.getTiming();
-						if ( t.iterations === Infinity ) return;
-						var c = a.effect.target.animate( a.effect.getKeyframes(), t );
-						c.currentTime = a.currentTime; c.pause();
-						frozen.push( c );
-					} );
-					var tf = getComputedStyle( svg ).transform;
-					svg.style.transition = 'none'; svg.style.filter = 'none'; svg.style.transform = tf;   /* hold the hover look (colour + zoom) under the crossfade */
-					tile.classList.remove( 'is-active' );
-					copy = pristine.cloneNode( true );
-					copy.setAttribute( 'aria-hidden', 'true' );
-					var sr = svg.getBoundingClientRect();   /* overlay the live artwork exactly */
-					copy.style.cssText = 'filter:none;transition:none;';   /* before insertion, so it never starts out grey */
-					svg.parentNode.insertBefore( copy, svg.nextSibling );
-					var op = copy.offsetParent || svg.parentNode, pr = op.getBoundingClientRect();
-					copy.style.cssText = 'filter:none;transition:none;position:absolute;pointer-events:none;left:' + ( sr.left - pr.left - op.clientLeft ) + 'px;top:' + ( sr.top - pr.top - op.clientTop ) + 'px;width:' + sr.width + 'px;height:' + sr.height + 'px;';
-					var mine = copy;
-					fade = copy.animate( [ { opacity: 0, transform: tf === 'none' ? 'scale(1.015)' : tf }, { opacity: 1, transform: 'none' } ], { duration: 450, easing: 'cubic-bezier(.22, .9, .3, 1)', fill: 'both' } );
-					fade.onfinish = function () { if ( copy === mine ) { fade = null; cleanup(); } };
-				}
+				/* Leave works like the Rolf Benz tile: the animation simply stops and the tile is back at rest (the CSS transitions ease the photo and zoom back). */
+				function leave() { cancel(); tile.classList.remove( 'is-active' ); if ( extra ) extra.reset(); }
 				function sync() {
 					var on = want();
 					if ( on && ! active ) { active = true; enter(); } else if ( ! on && active ) { active = false; leave(); }
