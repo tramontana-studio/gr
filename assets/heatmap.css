@@ -29,5 +29,3 @@
 }
 /* Phones: fixed bottom left (user's choice). */
 .gr-heat-clear.gr-heat-clear--phone { right: auto; left: var(--gr-gutter); }
-/* Touch screens: no long-press menu or text selection, so touch-and-hold can grow a hotspot. */
-html.gr-heat-touch body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
