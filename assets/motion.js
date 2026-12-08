@@ -205,11 +205,41 @@
 		document.querySelectorAll( '.gr-contact__lead, .gr-contact__note, .gr-contact__links' ).forEach( function ( el ) {
 			// Both columns start together: the links have their own stagger, not queued behind the left text.
 			if ( el.classList.contains( 'gr-contact__links' ) ) idxLinks = splitWords( el, idxLinks );
-			else idx = splitWords( el, idx );
+			else splitWords( el, 0 );   // lead, then note: the note waits for the lead (paragraph sequencing below)
 			el.setAttribute( 'data-words', '' );
 			tagLinks( el );
 			wordTriggers.push( el );
 		} );
+	}
+
+	/* ---------- Paragraphs of one block write one after another (user, 2026-12-09) ----------
+	   Global for every word-animated text (homepage, Contact, case pages): when a paragraph starts its
+	   word reveal while the paragraph before it (same parent, also word-animated) is still writing,
+	   it waits (--gr-base) until that one has written its last word. Works with any script that
+	   toggles .is-in, since it watches the class. */
+	var SEQ_GAP = 0.25;   // s between the previous paragraph's last word and the next paragraph's first
+	function writeTime( el ) {
+		var n = el.querySelectorAll( '.gr-w' ).length;
+		return n ? 0.1 + Math.min( n - 1, 70 ) * 0.018 + SEQ_GAP : 0;   // matches the .gr-w delays in site.css
+	}
+	if ( 'MutationObserver' in window ) {
+		new MutationObserver( function ( muts ) {
+			var now = performance.now() / 1000;
+			muts.forEach( function ( m ) {
+				var el = m.target;
+				if ( ! el.hasAttribute || ! el.hasAttribute( 'data-words' ) ) return;
+				var on = el.classList.contains( 'is-in' );
+				if ( on === !! el.__grOn ) return;
+				el.__grOn = on;
+				if ( ! on ) { el.style.removeProperty( '--gr-base' ); el.__grEnd = 0; return; }
+				var prev = el.previousElementSibling, base = 0;
+				if ( el.tagName === 'P' && prev && prev.tagName === 'P' && prev.__grOn && prev.__grEnd ) {
+					base = Math.max( 0, prev.__grEnd - now );
+				}
+				el.style.setProperty( '--gr-base', base.toFixed( 3 ) + 's' );
+				el.__grEnd = now + base + writeTime( el );
+			} );
+		} ).observe( document.documentElement, { subtree: true, attributes: true, attributeFilter: [ 'class' ] } );
 	}
 
 	/* ---------- Reveal on scroll ---------- */

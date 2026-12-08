@@ -90,8 +90,8 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 /* Intro */
 .gr-intro { padding: 315px var(--gr-gutter) 0; }
 .gr-intro__text {
-	grid-column: 1 / span 6;
-	font: 400 var(--t-title)/var(--lh-display) var(--wp--preset--font-family--serif);
+	grid-column: 1 / span 9;   /* desktop: 75% of the page, 9 of 12 columns (user, 2026-12-09) */
+	font: 400 calc(var(--t-title) * 1.15)/var(--lh-display) var(--wp--preset--font-family--serif);   /* a bit bigger than the title step (user): 55px at 1440, 41px at 375 */
 }
 
 /* Works slider */
@@ -349,13 +349,13 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-js .is-in .gr-w {
 	opacity: 1; transform: none; filter: none;
 	transition: opacity .78s var(--gr-ease), transform .82s var(--gr-ease), filter .78s var(--gr-ease);
-	transition-delay: calc(.1s + min(var(--i), 70) * 18ms);
+	transition-delay: calc(var(--gr-base, 0s) + .1s + min(var(--i), 70) * 18ms);   /* --gr-base: waits for the previous paragraph of the same block (motion.js) */
 }
 /* Contact links: the underline draws in after their words */
 .gr-js [data-words]:not(.is-in) a { background-size: 0 .06em; }
 .gr-js [data-words].is-in a {
 	transition: background-size .78s var(--gr-ease);
-	transition-delay: calc(.9s + min(var(--gr-ul, 0), 70) * 18ms);   /* last word's start (.1s + i*18ms) + its .78s blur-in */
+	transition-delay: calc(var(--gr-base, 0s) + .9s + min(var(--gr-ul, 0), 70) * 18ms);   /* last word's start (.1s + i*18ms) + its .78s blur-in */
 }
 
 /* Photo panel cursor */
