@@ -17,6 +17,8 @@
  * clears them at once. Currently hidden: set SHOW_CLEAR to true to bring it back. Off under prefers-reduced-motion (like the cursors).
  */
 ( function () {
+	var ENABLED = false;   // heat effect switched off for now (user, 2026-12-08). true turns it back on.
+	if ( ! ENABLED ) return;
 	if ( ! document.elementFromPoint || ! window.requestAnimationFrame ) return;
 	if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) return;
 	var MOUSE = window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches;
