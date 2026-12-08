@@ -104,8 +104,9 @@
 			if ( reduce ) return;
 			items().forEach( function ( el, i ) {
 				contentAnims.push( el.animate(
-					[ { opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' } ],
-					{ duration: 700, delay: 160 + i * 80, easing: 'cubic-bezier(.33, 0, .15, 1)', fill: 'backwards' }
+					// a bit exaggerated (user, 2026-12-09): longer rise, slower, slight blur like the scroll reveals
+					[ { opacity: 0, transform: 'translateY(32px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' } ],
+					{ duration: 1000, delay: 180 + i * 110, easing: 'cubic-bezier(.33, 0, .15, 1)', fill: 'backwards' }
 				) );
 			} );
 		}
