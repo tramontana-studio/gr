@@ -127,5 +127,23 @@
 		slider.addEventListener( 'scroll', update, { passive: true } );
 		window.addEventListener( 'resize', update );
 		update();
+
+		/* ---------- Phones: the tile nearest the middle is the active one (colour); the others stay grey ---------- */
+		var phone = window.matchMedia( '(max-width: 767px)' );
+		var cRaf = 0;
+		function centre() {
+			cRaf = 0;
+			var mid = slider.getBoundingClientRect().left + slider.clientWidth / 2, best = null, bd = 1e9;
+			tiles.forEach( function ( t ) {
+				var r = t.getBoundingClientRect(), d = Math.abs( r.left + r.width / 2 - mid );
+				if ( d < bd ) { bd = d; best = t; }
+			} );
+			tiles.forEach( function ( t ) { t.classList.toggle( 'is-center', phone.matches && t === best ); } );
+		}
+		function queue() { if ( ! cRaf ) cRaf = requestAnimationFrame( centre ); }
+		slider.addEventListener( 'scroll', queue, { passive: true } );
+		window.addEventListener( 'resize', queue );
+		window.addEventListener( 'load', queue );
+		queue();
 	} );
 } )();
