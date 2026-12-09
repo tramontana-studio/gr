@@ -47,7 +47,21 @@
 			target = clamp( target + d * WHEEL_GAIN );
 			tau = WHEEL_TAU;
 			start();
+			shield( true );
 		}, { passive: false } );
+		/* Embedded films (YouTube/Vimeo iframes) swallow wheel events, so a glide that carries a film under
+		   the pointer would stall and fight the browser's own scrolling. While the wheel is in use the films
+		   let the pointer through; they take it back as soon as the mouse moves, so they stay clickable. */
+		var shielded = false, lastWheel = 0;
+		function shield( on ) {
+			if ( on ) lastWheel = Date.now();
+			if ( on === shielded ) return;
+			shielded = on;
+			document.querySelectorAll( 'iframe' ).forEach( function ( f ) { f.style.pointerEvents = on ? 'none' : ''; } );
+		}
+		window.addEventListener( 'mousemove', function () {
+			if ( shielded && ! running && Date.now() - lastWheel > 200 ) shield( false );
+		}, { passive: true } );
 		// Keep in sync with keyboard, scrollbar and other native scrolling.
 		window.addEventListener( 'scroll', function () { if ( ! running ) { current = target = window.scrollY; } }, { passive: true } );
 		scroller.to = function ( y ) { current = window.scrollY; measure(); target = clamp( y ); tau = ANCHOR_TAU; start(); };
