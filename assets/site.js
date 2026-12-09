@@ -217,7 +217,7 @@
 			new MutationObserver( sync ).observe( tile, { attributes: true, attributeFilter: [ 'class' ] } );
 		}() );
 
-		/* ---------- Animated tiles (Handelsblatt, Babor, dm, 4711) ----------
+		/* ---------- Animated tiles (Handelsblatt, Babor, dm) ----------
 		   .is-active on the tile runs its CSS animations (hover with a fine pointer, or centred on a phone).
 		   On leave it just stops and returns to rest, like the Rolf Benz tile. */
 		( function () {
@@ -252,7 +252,7 @@
 				};
 			}
 
-			slider.querySelectorAll( '.gr-hb, .gr-bb, .gr-dm, .gr-47' ).forEach( function ( svg ) {
+			slider.querySelectorAll( '.gr-hb, .gr-bb, .gr-dm' ).forEach( function ( svg ) {
 				var tile = svg.closest( '.gr-tile' ), anims = [], active = false, extra = svg.classList.contains( 'gr-bb' ) ? morph( svg ) : null, OUT = 300, IN = 400;
 				function want() { return tile.classList.contains( 'is-live' ) || ( tile.matches( ':hover' ) && fine.matches ); }
 				function cancel() { anims.forEach( function ( a ) { a.onfinish = null; a.cancel(); } ); anims = []; svg.style.removeProperty( 'filter' ); svg.querySelectorAll( '.gr-bb__photo, .gr-hb__photo' ).forEach( function ( p ) { p.style.removeProperty( 'transition' ); } ); }
