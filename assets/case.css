@@ -4,8 +4,8 @@
    and uses the type roles and spacing scale defined there.
 ------------------------------------------------------------------ */
 :root {
-	--gr-m-space: clamp(96px, 11vw, 168px);     /* between two modules */
-	--gr-band-pad: clamp(80px, 11vw, 168px);    /* inside a colour band */
+	--gr-m-space: var(--space-block);    /* between two modules (site.css spacing scale) */
+	--gr-band-pad: var(--space-block);   /* inside a colour band: the same step, so a band's padding matches the white gap next to it */
 }
 
 /* The grid, shared by all modules */
@@ -51,7 +51,10 @@
 .wp-block-cover.gr-ph.is-style-logo      { aspect-ratio: 3 / 1; }
 
 /* ---------- Intro: title, text, facts ---------- */
-.gr-m-intro { padding-top: clamp(160px, 22vw, 315px); }
+:root { --gr-intro-top: clamp(var(--space-160), 22vw, var(--space-320)); }   /* page top to case title; the Next strip uses it too */
+.gr-m-intro { padding-top: var(--gr-intro-top); }
+/* Below the facts strip: the same space as the side margin (user, 2026-12-09) */
+:where(.gr-case__content, .is-root-container) > .gr-m-intro + .gr-m { margin-top: var(--gr-gutter); }
 .gr-m-intro__title {
 	grid-column: 1 / span 5; margin: 0;
 	font: 500 var(--t-title)/var(--lh-display) var(--wp--preset--font-family--sans); letter-spacing: -0.015em;
@@ -62,10 +65,10 @@
 	margin-top: var(--space-xl); row-gap: var(--space-m);
 }
 .gr-m-fact { grid-column: span 3; font: 500 var(--t-small)/var(--lh-text) var(--wp--preset--font-family--mono); text-transform: uppercase; }
-.gr-m-fact__label { opacity: .45; }
+/* Labels and values: same mono weight and colour (user, 2026-12-09: no mixed mono weights) */
 
 /* ---------- Media ---------- */
-:where(.gr-m-media.is-full) .gr-ph { aspect-ratio: 12 / 5; }
+.gr-m-media.is-full .wp-block-cover.gr-ph:not([class*="is-style-"]) { aspect-ratio: 12 / 5; }   /* default format; a picked style still wins */
 
 /* ---------- Text ---------- */
 .gr-m-text > * { grid-column: 4 / span 6; }
@@ -83,14 +86,21 @@
 .gr-m-screens__row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-l) var(--grid-gutter); }
 .gr-m-screens__row > .gr-ph { flex: 0 0 calc(2 * var(--col) + var(--grid-gutter)); }
 .gr-m-screens__row > .gr-ph:not(.is-style-phone):not(.is-style-tall):not(.is-style-long) { flex-basis: calc(3 * var(--col) + 2 * var(--grid-gutter)); }
+/* Phone screens (user's reference, 2026-12-09): one column in from each side, screens share the row equally,
+   square corners, the screenshot's own proportions (650×1362) */
+.gr-m-screens__row:has(> .is-style-phone) { margin-inline: var(--col); column-gap: calc(2 * var(--grid-gutter)); flex-wrap: nowrap; }
+.gr-m-screens__row > .gr-ph.is-style-phone { flex: 1 1 0; aspect-ratio: 650 / 1362; border-radius: 0; }
 
 /* ---------- Device: large centred media, stacked ---------- */
 .gr-m-device { row-gap: var(--space-xl); }
 .gr-m-device > * { grid-column: 3 / span 8; }
-:where(.gr-m-device) .gr-ph { aspect-ratio: 4 / 3; }
+.gr-m-device .wp-block-cover.gr-ph:not([class*="is-style-"]) { aspect-ratio: 4 / 3; }
 
 /* ---------- Mosaic: squares 3 columns, Wide 6 columns ---------- */
-.gr-m-mosaic { row-gap: var(--grid-gutter); }
+/* Mosaic: edge to edge, images touch, nothing below it (user, 2026-12-09) */
+.gr-m-mosaic { gap: 0; padding-inline: 0; }
+:where(.gr-case__content, .is-root-container) > .gr-m-mosaic + .gr-m { margin-top: 0; }
+.gr-case__content > .gr-m-mosaic:last-child { margin-bottom: 0; }
 .gr-m-mosaic > .gr-ph { grid-column: span 3; aspect-ratio: 1; }
 .gr-m-mosaic > .gr-ph.is-style-wide { grid-column: span 6; aspect-ratio: auto; }   /* height follows the squares in its row */
 .gr-m-mosaic > .gr-ph.is-style-landscape, .gr-m-mosaic > .gr-ph.is-style-video { grid-column: span 6; }
@@ -128,24 +138,41 @@
 .gr-m-stagger > p { grid-column: 2 / span 6; margin-bottom: calc(var(--space-m) - var(--space-xl)) !important; font-size: var(--t-small); line-height: var(--lh-text); }
 
 /* ---------- Next project ---------- */
-.gr-next { margin-top: var(--gr-m-space); }
+/* At the end of the page, after Contact; only the legal footer comes below it (user, 2026-12-09).
+   Click it, or keep scrolling at the bottom, and case.js pushes the page up so this title lands
+   where the next page's title will be, then hands over. */
+.gr-next { position: relative; margin-top: var(--space-96); padding-bottom: var(--space-80); }   /* 96px after the Contact text (user: less space before it) */
+.gr-case .gr-contact__grid { padding-bottom: 0; }   /* the homepage's end space under Contact; on case pages the Next strip follows */
 .gr-next .gr-section-label { margin-top: 0; display: flex; }
-.gr-next__link { padding: var(--space-l) var(--gr-gutter) 0; margin: 0; }
+.gr-next__link { padding-top: var(--space-48); }   /* label to title */
+.gr-next__link { margin: 0; padding-inline: var(--gr-gutter); }
+/* The whole strip is the link; arrow on the right edge (user, 2026-12-09) */
 .gr-next__link a {
-	display: inline-flex; align-items: center; gap: .4em; text-decoration: none;
-	font: 500 var(--t-display)/var(--lh-display) var(--wp--preset--font-family--sans); letter-spacing: -0.015em;
+	display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr)); column-gap: var(--grid-gutter); align-items: start;
+	text-decoration: none; color: inherit;
+	font: 500 var(--t-title)/var(--lh-display) var(--wp--preset--font-family--sans); letter-spacing: -0.015em;
 }
+.gr-next__title { grid-column: 1 / span 5; grid-row: 1; transition: color var(--gr-slow) var(--gr-ease); }
+.gr-next__link a::after { content: ""; position: absolute; inset: 0; }
 .gr-next__arrow {
-	width: .7em; height: .7em; flex: none; background: currentColor;
+	grid-column: -2 / -1; grid-row: 1; justify-self: end; margin-top: calc((var(--lh-display) - 1) * .5em);
+	width: 1em; height: 1em; background: currentColor;   /* bigger (user, 2026-12-09); keeps the link colour on hover, only the title greys */
 	-webkit-mask: url("icons/arrow.svg") center / contain no-repeat; mask: url("icons/arrow.svg") center / contain no-repeat;
 	transition: transform var(--gr-fast) var(--gr-ease);
 }
-.gr-next__link a:hover .gr-next__arrow { transform: translateX(.18em); }
+.gr-next:hover .gr-next__arrow { transform: translateX(.18em); }
+/* Mouse hover anywhere on the strip: the title turns grey, like the homepage accordion (user, 2026-12-09) */
+@media (hover: hover) and (pointer: fine) {
+	.gr-next:hover .gr-next__title { color: #8c8c8c; }
+}
+/* Arriving through the push: the title is already in place, so it shows at once (the rest reveals as usual) */
+html.gr-pushed .gr-m-intro__title .gr-w { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
 .gr-case .gr-contact .gr-section-label { margin-top: var(--gr-m-space); }
 
 /* ---------- Tablet (6 columns) ---------- */
 @media (max-width: 1024px) {
-	.gr-m-intro__title { grid-column: 1 / -1; }
+	.gr-m-intro__title, .gr-next__title { grid-column: 1 / -1; }
+	.gr-next__arrow { grid-column: 1 / -1; grid-row: 2; justify-self: start; margin-top: var(--space-m); }   /* title takes the full width here, arrow goes below */
 	.gr-m .gr-m-intro__text { grid-column: 1 / span 5; padding-top: 0; margin-top: var(--space-m); }
 	.gr-m-facts { margin-top: var(--space-l); }
 	.gr-m-text > * { grid-column: 1 / span 5; }
@@ -160,6 +187,9 @@
 	.gr-m-stagger > .gr-ph:nth-of-type(even) { grid-column: 3 / span 4; }
 	.gr-m-stagger > p { grid-column: 1 / span 4; }
 	.gr-works.gr-m-slider { --tile-span: 5; }
+	.gr-m-screens__row:has(> .is-style-phone) { margin-inline: 0; }
+	.gr-m-mosaic { grid-auto-flow: row dense; }   /* squares fill the gaps a full-width wide would leave */
+	.gr-m-mosaic > .gr-ph.is-style-wide { aspect-ratio: 2 / 1; }
 }
 
 /* ---------- Mobile (4 columns) ---------- */
@@ -169,10 +199,20 @@
 	.gr-m-text > *, .gr-m-split__body, .gr-m-film__caption { grid-column: 1 / -1; }
 	.gr-m-screens__row { gap: var(--space-m) var(--grid-gutter); }
 	.gr-m-screens__row > .gr-ph:not(.is-style-phone):not(.is-style-tall):not(.is-style-long) { flex-basis: 100%; }
-	.gr-m-mosaic > .gr-ph { grid-column: span 2; }
+	/* Phone screens become a centred carousel (like the live site): one screen 3 columns wide, neighbours peek in.
+	   case.js loops it and advances it every 3 s. */
+	.gr-m-screens__row:has(> .is-style-phone) {
+		--w: calc(3 * var(--col) + 2 * var(--grid-gutter));
+		flex-wrap: nowrap; gap: var(--space-l); overflow-x: auto; overscroll-behavior-x: contain;
+		margin-inline: calc(-1 * var(--gr-gutter)); padding-inline: calc((100% - var(--w)) / 2 + var(--gr-gutter));
+		scroll-snap-type: x mandatory; scrollbar-width: none; justify-content: flex-start;
+	}
+	.gr-m-screens__row:has(> .is-style-phone)::-webkit-scrollbar { display: none; }
+	.gr-m-screens__row > .gr-ph.is-style-phone { flex: 0 0 var(--w); scroll-snap-align: center; }
+	.gr-m-mosaic > .gr-ph { grid-column: 1 / -1; }   /* phones: squares full width, stacked (like the live site) */
 	.gr-m-mosaic > .gr-ph.is-style-wide, .gr-m-mosaic > .gr-ph.is-style-landscape, .gr-m-mosaic > .gr-ph.is-style-video { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
 	.gr-m-masonry { columns: 2; }
-	.gr-m-awards__row > .gr-ph { grid-column: 1 / span 2; }
+	.gr-m-awards__row > .gr-ph { grid-column: 1 / span 3; }
 	.gr-m-awards__text { grid-column: 1 / -1; margin-top: var(--space-s); }
 	.gr-m-stagger > .gr-ph, .gr-m-stagger > .gr-ph:nth-of-type(even) { grid-column: 1 / span 3; }
 	.gr-m-stagger > .gr-ph:nth-of-type(even) { grid-column: 2 / span 3; }
@@ -180,9 +220,81 @@
 	.gr-works.gr-m-slider { --tile-span: 3; }
 }
 
+/* ---------- Desktop-only / phone-only media (extra class on a media slot) ---------- */
+@media (min-width: 768px) { .gr-mobile-only, .gr-clone { display: none !important; } }
+@media (max-width: 767px) { .gr-desktop-only { display: none !important; } }
+
 /* ---------- Editor: show empty placeholders with their format ---------- */
 .editor-styles-wrapper .wp-block-cover.gr-ph .components-placeholder { min-height: 0; height: 100%; background: transparent; box-shadow: none; }
 
 /* ---------- Homepage tiles: the whole tile opens its case study (drag still scrolls: site.js cancels the click) ---------- */
 .gr-tile { position: relative; }
 .gr-tile__title a:not([href="#"])::after { content: ""; position: absolute; inset: 0; }
+
+/* ---------- Filled logos (awards): whole logo visible, left aligned, no grey box ---------- */
+.wp-block-cover.gr-ph.is-style-logo:has(> .wp-block-cover__image-background) { background: none; }
+.wp-block-cover.gr-ph.is-style-logo > img.wp-block-cover__image-background { object-fit: contain; object-position: left center; }
+
+/* ---------- Image at its own proportions (extra class gr-natural on a filled media slot): no crop ---------- */
+.wp-block-cover.gr-ph.gr-natural:has(> .wp-block-cover__image-background) { aspect-ratio: auto !important; display: block; background: none; }
+.wp-block-cover.gr-ph.gr-natural > img.wp-block-cover__image-background { position: static; width: 100%; height: auto; }
+
+/* A colour band right after a full-bleed image touches it, no white gap (user, 2026-12-09, Babor) */
+:where(.gr-case__content, .is-root-container) > .gr-m-media.is-full + .gr-m-band { margin-top: 0; }
+
+/* ---------- Mosaic variant "feature" (class gr-m-mosaic--feature, user 2026-12-09, Rolf Benz): on desktop
+   a big square (5 columns), a portrait (4 columns) and two stacked tiles (3 columns) in one row; only the square
+   sets the height, the others fill their tracks (fixed ratios left hairline gaps); tablet and phones fall back
+   to the normal mosaic ---------- */
+@media (min-width: 1025px) {
+	.gr-m-mosaic--feature { grid-template-rows: 1fr 1fr; }
+	.gr-m-mosaic--feature > .gr-ph:nth-child(1) { grid-column: 1 / span 5; grid-row: 1 / span 2; aspect-ratio: 1; }
+	.gr-m-mosaic--feature > .gr-ph:nth-child(2) { grid-column: 6 / span 4; grid-row: 1 / span 2; aspect-ratio: auto; }
+	.gr-m-mosaic--feature > .gr-ph:nth-child(3) { grid-column: 10 / span 3; grid-row: 1; aspect-ratio: auto; }
+	.gr-m-mosaic--feature > .gr-ph:nth-child(4) { grid-column: 10 / span 3; grid-row: 2; aspect-ratio: auto; }
+}
+/* Some exported photos carry a 1–3px white or black edge (Rolf Benz moods): the image overshoots its tile by 4px
+   on every side, so those edges are cut off instead of showing as hairlines between tiles */
+.gr-m-mosaic--feature > .gr-ph > img.wp-block-cover__image-background {
+	inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); max-width: none; max-height: none;
+}
+
+/* A mosaic right after a colour band touches it, no white gap (user, 2026-12-09, Rolf Benz) */
+:where(.gr-case__content, .is-root-container) > .gr-m-band + .gr-m-mosaic { margin-top: 0; }
+
+/* ---------- Quote variant "center" (class gr-m-quote--center, user 2026-12-09, Rolf Benz): serif statement, left aligned,
+   centred in columns 3–10, source line below ---------- */
+.gr-m-quote--center .gr-m-quote__text, .gr-m-quote--center .gr-m-quote__cite { grid-column: 3 / span 8; text-align: left; }
+.gr-m-quote--center .gr-m-quote__text { font: 400 var(--t-large)/var(--lh-heading) var(--wp--preset--font-family--serif); }
+@media (max-width: 1024px) {
+	.gr-m-quote--center .gr-m-quote__text, .gr-m-quote--center .gr-m-quote__cite { grid-column: 1 / -1; }
+}
+/* Quote band right under another band (same colour, e.g. the iPad on Rolf Benz): no second top padding,
+   so the quote sits with equal space above and below (user, 2026-12-09) */
+:where(.gr-case__content, .is-root-container) > .gr-m-band + .gr-m-quote.gr-m-band { padding-top: 0; }
+
+/* ---------- dm (user 2026-12-09): photo credit under a full-bleed image, small grey mono line on the page margin ---------- */
+.gr-m-media__credit {
+	padding-inline: var(--gr-gutter); margin-top: var(--space-s) !important;
+	font: 500 var(--t-small)/var(--lh-text) var(--wp--preset--font-family--mono); text-transform: uppercase; color: #a9a3a9;
+}
+/* Device variant "pair": two media side by side in columns 3–6 and 7–10 (tablet: halves; phones: stacked) */
+.gr-m-device--pair > :nth-child(odd) { grid-column: 3 / span 4; }
+.gr-m-device--pair > :nth-child(even) { grid-column: 7 / span 4; }
+/* Device variant "narrow": a smaller centred media, columns 4–9 (e.g. an icon set) */
+.gr-m-device--narrow > * { grid-column: 4 / span 6; }
+@media (max-width: 1024px) {
+	.gr-m-device--pair > :nth-child(odd) { grid-column: 1 / span 3; }
+	.gr-m-device--pair > :nth-child(even) { grid-column: 4 / span 3; }
+	.gr-m-device--narrow > * { grid-column: 2 / span 4; }
+}
+@media (max-width: 767px) {
+	.gr-m-device--pair > :nth-child(odd), .gr-m-device--pair > :nth-child(even) { grid-column: 1 / -1; }
+	.gr-m-device--narrow > * { grid-column: 1 / -1; }
+}
+
+/* ---------- Mosaic variant "pair" (class gr-m-mosaic--pair, 2026-12-09, 4711): two 16:9 images side by side,
+   edge to edge; phones stack them and keep 16:9 (the plain mosaic would crop them to 2:1) ---------- */
+.gr-m-mosaic.gr-m-mosaic--pair > .gr-ph { grid-column: span 6; aspect-ratio: 16 / 9; }
+@media (max-width: 1024px) { .gr-m-mosaic.gr-m-mosaic--pair > .gr-ph { grid-column: span 3; } }
+@media (max-width: 767px)  { .gr-m-mosaic.gr-m-mosaic--pair > .gr-ph { grid-column: 1 / -1; aspect-ratio: 16 / 9; } }

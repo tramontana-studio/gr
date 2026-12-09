@@ -177,7 +177,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 
 /* Clients and awards */
 .gr-inline-list {
-	grid-column: 1 / span 10; list-style: none; padding: 0 !important;
+	grid-column: 1 / span 8; list-style: none; padding: 0 !important;   /* desktop: 8 of 12 columns, like the accordion text, intro and About */
 	display: flex; flex-wrap: wrap; column-gap: var(--space-m); row-gap: var(--space-xs);
 	font-size: var(--t-large); line-height: var(--lh-heading);
 }
@@ -204,7 +204,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-contact .gr-section-label { margin-top: var(--space-32); }
 .gr-contact .gr-section-label::before { display: block; }
 .gr-contact__grid {
-	padding: var(--space-128) var(--gr-gutter) var(--space-240);
+	padding: var(--space-48) var(--gr-gutter) var(--space-240);   /* label to headline: 48px, same as the Next project strip */
 }
 .gr-contact__left { grid-column: 1 / span 6; }
 .gr-contact__links { grid-column: 8 / span 5; }
@@ -231,7 +231,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 	.gr-contact__left, .gr-contact__links { grid-column: 1 / -1; }
 	.gr-contact__links { margin-top: var(--space-l); }
 	.gr-intro { padding-top: var(--space-240); }
-	.gr-contact__grid { padding-top: var(--space-80); padding-bottom: var(--space-160); }
+	.gr-contact__grid { padding-bottom: var(--space-160); }
 }
 
 /* Mobile: type steps measured from the original at 375px */
@@ -247,7 +247,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 	.gr-tile:first-child { scroll-snap-align: start; }
 	.gr-tile.is-center .gr-tile__media img, .gr-tile.is-center .gr-tile__media > svg { filter: grayscale(0); }
 	.gr-intro__text { grid-column: 1 / -1; }
-	.gr-contact__grid { padding-top: var(--space-64); padding-bottom: var(--space-128); }
+	.gr-contact__grid { padding-bottom: var(--space-128); }
 	.gr-contact__left { display: contents; }
 	.gr-contact__lead { grid-column: 1 / -1; order: 1; max-width: 280px; }
 	.gr-contact__links { order: 2; margin-top: var(--space-48); }
@@ -579,7 +579,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-tile.is-active .gr-bb__logo-fill { animation: gr-bb-lfill .3s ease-out 4.0s both; }
 
 /* Animated tiles: while the artwork is reset after a leave, nothing may transition or animate */
-.gr-hb.gr-reset *:not(.gr-hb__photo):not(.gr-hb__circle), .gr-bb.gr-reset * { transition: none !important; animation: none !important; }   /* the artwork's parts only: the svg itself keeps its zoom + colour transition, or hover would snap to the zoomed colour frame */
+.gr-hb.gr-reset *:not(.gr-hb__photo):not(.gr-hb__circle), .gr-bb.gr-reset * { transition: none !important; animation: none !important; }   /* the zoom layers keep their transition, or hover would snap them straight to the zoomed frame */   /* the artwork's parts only: the svg itself keeps its zoom + colour transition, or hover would snap to the zoomed colour frame */
 
 
 
@@ -594,4 +594,60 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	.gr-tile.is-center .gr-tile__media > svg.gr-bb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.1s cubic-bezier(.3, .2, .2, 1); }
 	.gr-tile.is-center .gr-tile__media > svg.gr-rb { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.5s cubic-bezier(.3, .2, .2, 1); }
 	.gr-tile.is-center .gr-tile__media > svg.gr-hb { transform: none; }
+}
+
+/* dm online shop tile (inc/tile-dm-online-shop.php). At rest it shows the case header composition (navy wash, shop graphic, dm logo).
+   On hover the graphic rebuilds piece by piece, a cursor clicks the account button, the buttons leave and the dm logo draws again in the big circle. */
+.gr-dm { width: 100%; height: 100%; }
+.gr-dm__photo { transform-origin: 500px 625px; }
+.gr-dm__ripple, .gr-dm__logo-line { opacity: 0; }
+.gr-dm__big { opacity: .3; transform-box: fill-box; transform-origin: center; }
+.gr-dm__btn, .gr-dm__press, .gr-dm__dot, .gr-dm__moon, .gr-dm__ripple { transform-box: fill-box; transform-origin: center; }
+.gr-dm__ring, .gr-dm__d { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.gr-dm__dash, .gr-dm__orbit { transform-box: fill-box; transform-origin: center; }   /* the orbit holds an empty circle round the search button, so its box is centred on it */
+.gr-dm__logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+@keyframes gr-dm-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gr-dm-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gr-dm-big { 0% { opacity: 0; transform: scale(.2); } 60% { opacity: .3; } 100% { opacity: .3; transform: none; } }
+@keyframes gr-dm-big2 { from { opacity: .3; transform: none; } to { opacity: .42; transform: scale(1.06); } }
+@keyframes gr-dm-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes gr-dm-draw { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes gr-dm-rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes gr-dm-cursor { 0% { opacity: 0; transform: translate(190px, 170px); } 25% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes gr-dm-click { 0%, 100% { transform: none; } 40% { transform: scale(.86); } }
+@keyframes gr-dm-ripple { from { opacity: .9; transform: none; } to { opacity: 0; transform: scale(1.7); } }
+@keyframes gr-dm-stroke { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes gr-dm-fill { from { opacity: 0; } to { opacity: 1; } }
+.gr-tile.is-active .gr-dm__big { animation: gr-dm-big .8s cubic-bezier(.22, 1, .36, 1) .1s both, gr-dm-big2 1.2s cubic-bezier(.3, .2, .2, 1) 2.8s forwards; }
+.gr-tile.is-active .gr-dm__ring--cart { animation: gr-dm-draw .9s cubic-bezier(.45, 0, .25, 1) .45s both; }
+.gr-tile.is-active .gr-dm__btn { animation: gr-dm-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+.gr-tile.is-active .gr-dm__btn--cart { animation-delay: .3s; }
+.gr-tile.is-active .gr-dm__btn--search { animation-delay: .5s; }
+.gr-tile.is-active .gr-dm__btn--user { animation-delay: .7s; }
+.gr-tile.is-active .gr-dm__dash { animation: gr-dm-in .4s ease .6s both, gr-dm-rot 14s linear .6s infinite; }
+.gr-tile.is-active .gr-dm__orbit { animation: gr-dm-in .01s linear .85s both, gr-dm-rot 3.2s cubic-bezier(.45, 0, .25, 1) .9s both; }
+.gr-tile.is-active .gr-dm__moon { animation: gr-dm-pop .35s cubic-bezier(.34, 1.56, .64, 1) .85s both; }
+.gr-tile.is-active .gr-dm__dot { animation: gr-dm-pop .4s cubic-bezier(.34, 1.56, .64, 1) .95s both; }
+.gr-tile.is-active .gr-dm__ph { animation: gr-dm-in .01s linear .8s both; }
+.gr-tile.is-active .gr-dm__d { animation: gr-dm-draw .35s cubic-bezier(.65, 0, .35, 1) both; }
+.gr-tile.is-active .gr-dm__d--1 { animation-duration: .5s; animation-delay: .8s; }
+.gr-tile.is-active .gr-dm__d--2 { animation-delay: 1.25s; }
+.gr-tile.is-active .gr-dm__d--3 { animation-delay: 1.4s; }
+.gr-tile.is-active .gr-dm__d--4 { animation-delay: 1.55s; }
+.gr-tile.is-active .gr-dm__d--5 { animation-delay: 1.65s; }
+.gr-tile.is-active .gr-dm__d--6 { animation-delay: 1.75s; }
+.gr-tile.is-active .gr-dm__cursor { animation: gr-dm-cursor .9s cubic-bezier(.22, 1, .36, 1) 1.05s both; }
+.gr-tile.is-active .gr-dm__press { animation: gr-dm-click .3s ease 2s both; }
+.gr-tile.is-active .gr-dm__ripple { animation: gr-dm-ripple .7s cubic-bezier(.22, 1, .36, 1) 2.08s both; }
+.gr-tile.is-active .gr-dm__ui { animation: gr-dm-out .4s ease 2.75s both; }
+.gr-tile.is-active .gr-dm__logo-line { animation: gr-dm-stroke 1.9s cubic-bezier(.45, 0, .25, 1) 3.1s both; }
+.gr-tile.is-active .gr-dm__logo-fill { animation: gr-dm-fill .3s ease-out 3.5s both; }
+.gr-dm.gr-reset * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gr-dm *, .gr-dm { animation: none !important; transition: none !important; } }
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile:hover .gr-tile__media > svg.gr-dm { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.3s cubic-bezier(.3, .2, .2, 1); }
+}
+@media (max-width: 767px) {
+	.gr-tile__media > svg.gr-dm { transition: filter var(--gr-slow) var(--gr-ease), transform 1.2s var(--gr-ease); }
+	.gr-tile.is-center .gr-tile__media > svg.gr-dm { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.3s cubic-bezier(.3, .2, .2, 1); }
 }

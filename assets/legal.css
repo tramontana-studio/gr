@@ -1,0 +1,42 @@
+/* Legal & data privacy page. Same grid as the case studies: title like the case intro,
+   one row per section (heading left, text from column 7), lines like the accordion. */
+.gr-legal {
+	display: grid;
+	grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+	column-gap: var(--grid-gutter);
+	padding: clamp(160px, 22vw, 315px) var(--gr-gutter) 0;
+}
+.gr-legal > * { grid-column: 1 / -1; min-width: 0; }
+.gr-legal__title {
+	grid-column: 1 / span 6; margin: 0 0 var(--space-xl);
+	font: 500 var(--t-title)/var(--lh-display) var(--wp--preset--font-family--sans); letter-spacing: -0.015em;
+}
+.gr-legal__item {
+	display: grid; grid-template-columns: subgrid;
+	border-top: 1px solid #000; padding: var(--space-m) 0 var(--space-l);
+}
+.gr-legal__item:last-of-type { border-bottom: 1px solid #000; }
+.gr-legal__head {
+	grid-column: 1 / span 5; margin: 0;
+	font: 500 var(--t-large)/var(--lh-heading) var(--wp--preset--font-family--sans); letter-spacing: -0.01em;
+}
+.gr-legal__body { grid-column: 7 / -1; font-size: var(--t-body); line-height: var(--lh-text); }
+.gr-legal__body p + p { margin-top: var(--space-s); }
+.gr-legal__body a { color: inherit; }
+.gr-legal__date {
+	margin-top: var(--space-m) !important;
+	font: 500 var(--t-small)/var(--lh-text) var(--wp--preset--font-family--mono); text-transform: uppercase;
+}
+.gr-legal-page .gr-contact .gr-section-label { margin-top: var(--gr-section-space); }
+
+/* Tablet (6 columns): heading above the text */
+@media (max-width: 1024px) {
+	.gr-legal__title { grid-column: 1 / -1; }
+	.gr-legal__head { grid-column: 1 / -1; margin-bottom: var(--space-s); }
+	.gr-legal__body { grid-column: 1 / span 5; }
+}
+/* Phone (4 columns) */
+@media (max-width: 767px) {
+	.gr-legal__title { margin-bottom: var(--space-l); }
+	.gr-legal__body { grid-column: 1 / -1; }
+}
