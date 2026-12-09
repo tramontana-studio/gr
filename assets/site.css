@@ -25,12 +25,33 @@
 	--t-body:    var(--step-0);   /* body, titles, logo */
 	--t-small:   var(--step-n1);  /* mono labels, buttons, footer */
 
-	/* Spacing scale (multiples of 8px) */
-	--space-xs: 8px;
-	--space-s: 16px;
-	--space-m: 24px;
-	--space-l: 48px;
-	--space-xl: 96px;
+	/* Spacing scale, shared by the homepage and the case studies (user, 2026-12-09).
+	   Rule: 4px steps up to 16, 8px steps up to 48, then each step about 1.25–1.5x the last.
+	   Every margin, padding and gap uses one of these; no raw pixel spacing. */
+	--space-4: 4px;
+	--space-8: 8px;
+	--space-12: 12px;
+	--space-16: 16px;
+	--space-24: 24px;
+	--space-32: 32px;
+	--space-40: 40px;
+	--space-48: 48px;
+	--space-64: 64px;
+	--space-80: 80px;
+	--space-96: 96px;
+	--space-128: 128px;
+	--space-160: 160px;
+	--space-240: 240px;
+	--space-320: 320px;
+	/* Named steps (older names, still used everywhere) */
+	--space-xs: var(--space-8);
+	--space-s: var(--space-16);
+	--space-m: var(--space-24);
+	--space-l: var(--space-48);
+	--space-xl: var(--space-96);
+	/* Fluid section spaces */
+	--space-block: clamp(var(--space-96), 11vw, var(--space-160));     /* between case modules, and inside colour bands */
+	--space-section: clamp(var(--space-128), 16vw, var(--space-240));  /* above a divided section (Selected works, Services, …) */
 }
 
 :root {
@@ -39,7 +60,7 @@
 	--grid-cols: 12;
 	--grid-gutter: 20px;        /* gap between columns */
 	--tile-span: 3.5;           /* slider tile width, in columns: 3.5 on desktop lets about half of the 4th tile peek in */
-	--gr-section-space: clamp(120px, 16vw, 240px);
+	--gr-section-space: var(--space-section);
 	--gr-grey: var(--wp--preset--color--placeholder, #e4e4e4);
 }
 /* One grid for the whole page: side margin + N columns + gutter.
@@ -88,15 +109,15 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-label { font: 500 var(--t-small)/var(--lh-text) var(--wp--preset--font-family--mono); text-transform: uppercase; padding-top: var(--space-m); }
 
 /* Intro */
-.gr-intro { padding: 315px var(--gr-gutter) 0; }
+.gr-intro { padding: var(--space-320) var(--gr-gutter) 0; }
 .gr-intro__text {
 	grid-column: 1 / span 8;   /* desktop: 8 of 12 columns (user, 2026-12-09) */
 	font: 400 calc(var(--t-title) * 1.15)/var(--lh-display) var(--wp--preset--font-family--serif);   /* a bit bigger than the title step (user): 55px at 1440, 41px at 375 */
 }
 
 /* Works slider */
-.gr-works { margin-top: 70px; }
-.gr-works .gr-section-label { margin-bottom: 30px; }
+.gr-works { margin-top: var(--space-64); }
+.gr-works .gr-section-label { margin-bottom: var(--space-24); }   /* one gap under every section label */
 .gr-slider-nav { display: flex; align-items: center; gap: var(--space-xs); padding-top: var(--space-m); font: 500 var(--t-small)/1 var(--wp--preset--font-family--mono); }
 .gr-slider-btn {
 	width: 44px; height: 44px; border: 1px solid #000; border-radius: 999px;
@@ -119,7 +140,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 	display: flex; gap: var(--grid-gutter); container-type: inline-size;
 	overflow-x: auto; overscroll-behavior-x: contain;
 	scroll-snap-type: x mandatory; scroll-padding-inline: var(--gr-gutter);
-	padding: 0 var(--gr-gutter) 8px; scrollbar-width: none; cursor: grab;
+	padding: 0 var(--gr-gutter) var(--space-8); scrollbar-width: none; cursor: grab;
 }
 .gr-slider::-webkit-scrollbar { display: none; }
 .gr-slider.is-dragging { cursor: grabbing; user-select: none; }
@@ -134,7 +155,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-tile__title a:hover { text-decoration: none; }   /* no underline on the tile titles */
 
 /* Services accordion */
-.gr-services .gr-section-label { margin-bottom: 20px; }
+.gr-services .gr-section-label { margin-bottom: var(--space-24); }
 .gr-acc { margin: 0 var(--gr-gutter); border-bottom: 1px solid #000; }
 .gr-acc summary {
 	list-style: none; cursor: pointer; position: relative;
@@ -161,11 +182,11 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 	font-size: var(--t-large); line-height: var(--lh-heading);
 }
 .gr-clients, .gr-awards { padding-inline: var(--gr-gutter); }
-.gr-clients .gr-section-label, .gr-awards .gr-section-label { margin-bottom: 14px; }
-.gr-awards { margin-top: 60px; }
+.gr-clients .gr-section-label, .gr-awards .gr-section-label { margin-bottom: var(--space-24); }
+.gr-awards { margin-top: var(--space-64); }
 
 /* About panel: portrait photo with plain white text */
-.gr-about { margin-top: 120px; padding: 0 var(--gr-gutter); }
+.gr-about { margin-top: var(--space-128); padding: 0 var(--gr-gutter); }
 .gr-about__panel {
 	aspect-ratio: 16 / 9; position: relative; isolation: isolate; overflow: hidden;   /* overflow clips the blurred photo's edges */
 	background: #d9d9d9;
@@ -180,10 +201,10 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 @media (min-width: 1025px) { .gr-acc__desc, .gr-acc__list { font-size: min(32px, 2.2223vw); line-height: 1.45; } }   /* desktop: accordion body at the old site's size (32px at 1440) */
 
 /* Contact */
-.gr-contact .gr-section-label { margin-top: 30px; }
+.gr-contact .gr-section-label { margin-top: var(--space-32); }
 .gr-contact .gr-section-label::before { display: block; }
 .gr-contact__grid {
-	padding: 120px var(--gr-gutter) 240px;
+	padding: var(--space-128) var(--gr-gutter) var(--space-240);
 }
 .gr-contact__left { grid-column: 1 / span 6; }
 .gr-contact__links { grid-column: 8 / span 5; }
@@ -193,13 +214,13 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-contact__links a { text-decoration: underline; }
 
 /* Footer */
-.gr-footer { padding: 40px var(--gr-gutter); font-size: var(--t-small); line-height: var(--lh-text); }
+.gr-footer { padding: var(--space-40) var(--gr-gutter); font-size: var(--t-small); line-height: var(--lh-text); }
 .gr-footer p { margin: 0; }
 .gr-footer a { text-decoration: none; }
 
 /* Tablet: type steps measured from the original at 768px */
 @media (max-width: 1024px) {
-	.gr-acc summary { padding: 23px 50px 23px 0; }
+	.gr-acc summary { padding: var(--space-24) 50px var(--space-24) 0; }
 	.gr-acc summary::before, .gr-acc summary::after { width: 22px; }
 	:root { --grid-cols: 6; --tile-span: 4; }
 	.gr-intro__text { grid-column: 1 / span 5; }
@@ -209,8 +230,8 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 	.gr-about__text { grid-column: 1 / -1; padding-inline: var(--gr-gutter); }
 	.gr-contact__left, .gr-contact__links { grid-column: 1 / -1; }
 	.gr-contact__links { margin-top: var(--space-l); }
-	.gr-intro { padding-top: 240px; }
-	.gr-contact__grid { padding-top: 80px; padding-bottom: 160px; }
+	.gr-intro { padding-top: var(--space-240); }
+	.gr-contact__grid { padding-top: var(--space-80); padding-bottom: var(--space-160); }
 }
 
 /* Mobile: type steps measured from the original at 375px */
@@ -226,13 +247,13 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 	.gr-tile:first-child { scroll-snap-align: start; }
 	.gr-tile.is-center .gr-tile__media img, .gr-tile.is-center .gr-tile__media > svg { filter: grayscale(0); }
 	.gr-intro__text { grid-column: 1 / -1; }
-	.gr-contact__grid { padding-top: 60px; padding-bottom: 120px; }
+	.gr-contact__grid { padding-top: var(--space-64); padding-bottom: var(--space-128); }
 	.gr-contact__left { display: contents; }
 	.gr-contact__lead { grid-column: 1 / -1; order: 1; max-width: 280px; }
-	.gr-contact__links { order: 2; margin-top: 45px; }
-	.gr-contact__note { grid-column: 1 / -1; order: 3; margin-top: 30px !important; }
+	.gr-contact__links { order: 2; margin-top: var(--space-48); }
+	.gr-contact__note { grid-column: 1 / -1; order: 3; margin-top: var(--space-32) !important; }
 	/* Accordion rows: top/bottom padding 2/3 of the earlier 28px (user, 2026-12-08), about 82px tall before, titles the same size as the client list, thin 22px plus at the right margin */
-	.gr-services .gr-section-label { margin-bottom: 28px; }
+	.gr-services .gr-section-label { margin-bottom: var(--space-24); }
 	:root { --t-list: calc(var(--step-1) * 1.1); }   /* one size for the accordion titles and the clients list; the longest title still fits one line */
 	.gr-acc summary { padding: calc(28px * 2 / 3) 40px calc(28px * 2 / 3) 0; font-size: var(--t-list); line-height: var(--lh-display); }
 	.gr-inline-list { font-size: var(--t-list); }
