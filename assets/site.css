@@ -112,7 +112,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-intro { padding: var(--space-320) var(--gr-gutter) 0; }
 .gr-intro__text {
 	grid-column: 1 / span 8;   /* desktop: 8 of 12 columns (user, 2026-12-09) */
-	font: 400 calc(var(--t-title) * 1.15)/var(--lh-display) var(--wp--preset--font-family--serif);   /* a bit bigger than the title step (user): 55px at 1440, 41px at 375 */
+	font: 400 var(--t-title)/var(--lh-display) var(--wp--preset--font-family--serif);   /* same size and line-height as the Contact text (user, 2026-12-09): 48px at 1440, 36px at 375 */
 }
 
 /* Works slider */
