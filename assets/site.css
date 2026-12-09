@@ -420,7 +420,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-hb__fill { fill: #bda0ec; transform-box: fill-box; transform-origin: center; transform: scale(0); }
 .gr-hb__pill text { fill: #bda0ec; }
 .gr-hb__burst { transform-origin: 757px -32px; animation: gr-hb-spin 40s linear infinite; animation-play-state: paused; }
-.gr-hb__photo { transform-origin: 343px 370px; transition: transform 1.6s var(--gr-ease); }
+.gr-hb__photo { transform-origin: 343px 370px; transition: transform 2.6s cubic-bezier(.3, .2, .2, 1); }   /* the zoom inside the circle: slow, eases to a stop */
 .gr-hb__msg, .gr-hb__dot, .gr-hb__pill { transform-box: fill-box; transform-origin: center; }
 @keyframes gr-hb-spin { to { transform: rotate(360deg); } }
 @keyframes gr-hb-in { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }
@@ -440,10 +440,10 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-hb__logo path { opacity: 0; }
 .gr-hb__logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
 @media (hover: hover) and (pointer: fine) {
-	.gr-tile:hover .gr-hb__photo { transform: scale(1.1) rotate(-4deg); }
+	.gr-tile:hover .gr-hb__photo { transform: scale(1.22) rotate(-4deg); }
 }
 @media (max-width: 767px) {
-	.gr-tile.is-center .gr-hb__photo { transform: scale(1.1) rotate(-4deg); }
+	.gr-tile.is-center .gr-hb__photo { transform: scale(1.22) rotate(-4deg); }
 }
 @media (prefers-reduced-motion: reduce) { .gr-hb *, .gr-hb { animation: none !important; transition: none !important; } }
 
