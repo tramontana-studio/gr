@@ -656,3 +656,39 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	.gr-tile__media > svg.gr-dm { transition: filter var(--gr-slow) var(--gr-ease), transform 1.2s var(--gr-ease); }
 	.gr-tile.is-center .gr-tile__media > svg.gr-dm { transform: scale(1.12); transition: filter var(--gr-slow) var(--gr-ease), transform 3.3s cubic-bezier(.3, .2, .2, 1); }
 }
+
+/* Husqvarna tile (inc/tile-husqvarna.php). At rest it is the key visual: the mower on the slope inside the ring of ticks.
+   On hover the photo pushes in, the arcs draw, the ticks fill clockwise, the level line extends, the orange segments sweep to the slope;
+   then the ring leaves, a Husqvarna-blue wash comes in and the logo draws and fills. Only the photo zooms, so the ring stays whole inside the tile. */
+.gr-hq { width: 100%; height: 100%; }
+.gr-hq__photo { transform-origin: 500px 625px; transition: transform 1.2s var(--gr-ease); }
+.gr-hq__arc, .gr-hq__wipe { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.gr-hq__lineL, .gr-hq__lineR { transform-box: fill-box; }
+.gr-hq__lineL { transform-origin: 100% 50%; }
+.gr-hq__lineR { transform-origin: 0 50%; }
+.gr-hq__wash { opacity: 0; }
+.gr-hq__logo path { opacity: 0; }
+.gr-hq__logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+@keyframes gr-hq-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes gr-hq-grow { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes gr-hq-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gr-hq-wash { from { opacity: 0; } to { opacity: .35; } }
+@keyframes gr-hq-stroke { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes gr-hq-fill { from { opacity: 0; } to { opacity: 1; } }
+.gr-tile.is-active .gr-hq__photo { transform: scale(1.1); transition: transform 3.4s cubic-bezier(.3, .2, .2, 1); }
+.gr-tile.is-active .gr-hq__arc { animation: gr-hq-draw .9s cubic-bezier(.45, 0, .25, 1) .15s both; }
+.gr-tile.is-active .gr-hq__wipe--w { animation: gr-hq-draw 1.2s cubic-bezier(.45, 0, .3, 1) .5s both; }
+.gr-tile.is-active .gr-hq__lineL, .gr-tile.is-active .gr-hq__lineR { animation: gr-hq-grow .5s cubic-bezier(.22, 1, .36, 1) 1.55s both; }
+.gr-tile.is-active .gr-hq__wipe--r, .gr-tile.is-active .gr-hq__wipe--l { animation: gr-hq-draw .7s cubic-bezier(.45, 0, .2, 1) 2s both; }
+.gr-tile.is-active .gr-hq__ui { animation: gr-hq-out .4s ease 3.2s both; }
+.gr-tile.is-active .gr-hq__wash { animation: gr-hq-wash .5s ease 3.25s both; }
+.gr-tile.is-active .gr-hq__logo-line { animation: gr-hq-stroke 1.9s cubic-bezier(.45, 0, .25, 1) 3.55s both; }
+.gr-tile.is-active .gr-hq__logo-fill { animation: gr-hq-fill .3s ease-out 3.95s both; }
+.gr-hq.gr-reset *:not(.gr-hq__photo) { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gr-hq *, .gr-hq { animation: none !important; transition: none !important; } }
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile:hover .gr-tile__media > svg.gr-hq { transform: none; }   /* the photo layer zooms instead of the whole tile */
+}
+@media (max-width: 767px) {
+	.gr-tile.is-center .gr-tile__media > svg.gr-hq { transform: none; }
+}
