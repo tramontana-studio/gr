@@ -10,6 +10,7 @@ require_once __DIR__ . '/inc/tile-babor.php';
 require_once __DIR__ . '/inc/tile-rolf-benz-web.php';
 require_once __DIR__ . '/inc/tile-dm-online-shop.php';
 require_once __DIR__ . '/inc/tile-husqvarna.php';
+require_once __DIR__ . '/inc/tile-ich-lebe-freistil.php';
 require_once __DIR__ . '/inc/tile-images.php';
 require_once __DIR__ . '/inc/home-page.php';
 require_once __DIR__ . '/inc/project-order.php';

@@ -217,7 +217,7 @@
 			new MutationObserver( sync ).observe( tile, { attributes: true, attributeFilter: [ 'class' ] } );
 		}() );
 
-		/* ---------- Animated tiles (Handelsblatt, Babor, dm, Husqvarna) ----------
+		/* ---------- Animated tiles (Handelsblatt, Babor, dm, Husqvarna, Ich lebe freistil) ----------
 		   .is-active on the tile runs its CSS animations (hover with a fine pointer, or centred on a phone).
 		   On leave it just stops and returns to rest, like the Rolf Benz tile. */
 		( function () {
@@ -252,8 +252,37 @@
 				};
 			}
 
-			slider.querySelectorAll( '.gr-hb, .gr-bb, .gr-dm, .gr-hq' ).forEach( function ( svg ) {
-				var tile = svg.closest( '.gr-tile' ), anims = [], active = false, extra = svg.classList.contains( 'gr-bb' ) ? morph( svg ) : null, OUT = 300, IN = 400;
+			/* Ich lebe freistil: the clip loads when the tile comes near, plays once from the start on enter, and the words start (.is-run) when it is really playing.
+			   On leave it stops and goes back to its first frame. */
+			function clip( root ) {
+				var v = root.querySelector( '.gr-fs__video' ), timer = 0, on = false;
+				function load() { if ( ! v.getAttribute( 'src' ) ) { v.preload = 'auto'; v.src = v.getAttribute( 'data-gr-video' ); } }
+				if ( 'IntersectionObserver' in window ) {
+					var io = new IntersectionObserver( function ( es ) { if ( es.some( function ( e ) { return e.isIntersecting; } ) ) { load(); io.disconnect(); } }, { rootMargin: '0px 60% 0px 60%' } );
+					io.observe( root.closest( '.gr-tile' ) || root );
+				} else load();
+				function run() { clearTimeout( timer ); if ( on ) root.classList.add( 'is-run' ); }
+				v.addEventListener( 'playing', run );
+				return {
+					forward: function () {
+						if ( calm.matches ) return;
+						on = true; load(); v.muted = true;
+						try { v.currentTime = 0; } catch ( e ) {}
+						var p = v.play();
+						if ( p && p.catch ) p.catch( run );
+						timer = setTimeout( run, 700 );   /* a slow network never holds the words back for long */
+					},
+					reset: function () {
+						on = false; clearTimeout( timer );
+						root.classList.remove( 'is-run' );
+						v.pause();
+						try { if ( v.readyState ) v.currentTime = 0; } catch ( e ) {}
+					}
+				};
+			}
+
+			slider.querySelectorAll( '.gr-hb, .gr-bb, .gr-dm, .gr-hq, .gr-fs' ).forEach( function ( svg ) {
+				var tile = svg.closest( '.gr-tile' ), anims = [], active = false, extra = svg.classList.contains( 'gr-bb' ) ? morph( svg ) : svg.classList.contains( 'gr-fs' ) ? clip( svg ) : null, OUT = 300, IN = 400;
 				function want() { return tile.classList.contains( 'is-live' ) || ( tile.matches( ':hover' ) && fine.matches ); }
 				function cancel() { anims.forEach( function ( a ) { a.onfinish = null; a.cancel(); } ); anims = []; svg.style.removeProperty( 'filter' ); svg.querySelectorAll( '.gr-bb__photo, .gr-hb__photo' ).forEach( function ( p ) { p.style.removeProperty( 'transition' ); } ); }
 				function reset() {   /* back to the resting artwork, instantly (nothing transitions while this class is on) */
