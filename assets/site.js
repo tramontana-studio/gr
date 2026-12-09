@@ -255,26 +255,37 @@
 			/* Ich lebe freistil: the clip loads when the tile comes near, plays once from the start on enter, and the words start (.is-run) when it is really playing.
 			   On leave it stops and goes back to its first frame. */
 			function clip( root ) {
-				var v = root.querySelector( '.gr-fs__video' ), timer = 0, on = false;
+				var v = root.querySelector( '.gr-fs__video' ), timer = 0, on = false, waiting = false;
+				v.muted = true; v.defaultMuted = true; v.playsInline = true;   /* as properties too: iOS only autoplays inline when it sees them */
 				function load() { if ( ! v.getAttribute( 'src' ) ) { v.preload = 'auto'; v.src = v.getAttribute( 'data-gr-video' ); } }
 				if ( 'IntersectionObserver' in window ) {
 					var io = new IntersectionObserver( function ( es ) { if ( es.some( function ( e ) { return e.isIntersecting; } ) ) { load(); io.disconnect(); } }, { rootMargin: '0px 60% 0px 60%' } );
 					io.observe( root.closest( '.gr-tile' ) || root );
 				} else load();
 				function run() { clearTimeout( timer ); if ( on ) root.classList.add( 'is-run' ); }
+				function moved() { if ( on && v.currentTime > 0 && ! v.paused ) root.classList.add( 'is-playing' ); }
+				/* Autoplay can be refused (iOS Low Power Mode, data saver): the words still play over the photo, and the next touch, which counts as a gesture, starts the clip. */
+				function again() { waiting = false; if ( on && v.paused ) play(); }
+				function play() {
+					var p = v.play();
+					if ( p && p.catch ) p.catch( function () {
+						run();
+						if ( ! waiting ) { waiting = true; document.addEventListener( 'touchend', again, { once: true, passive: true } ); document.addEventListener( 'click', again, { once: true } ); }
+					} );
+				}
 				v.addEventListener( 'playing', run );
+				v.addEventListener( 'timeupdate', moved );
 				return {
 					forward: function () {
 						if ( calm.matches ) return;
 						on = true; load(); v.muted = true;
 						try { v.currentTime = 0; } catch ( e ) {}
-						var p = v.play();
-						if ( p && p.catch ) p.catch( run );
+						play();
 						timer = setTimeout( run, 700 );   /* a slow network never holds the words back for long */
 					},
 					reset: function () {
 						on = false; clearTimeout( timer );
-						root.classList.remove( 'is-run' );
+						root.classList.remove( 'is-run', 'is-playing' );
 						v.pause();
 						try { if ( v.readyState ) v.currentTime = 0; } catch ( e ) {}
 					}

@@ -698,7 +698,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-fs__video, .gr-fs__still, .gr-fs__type { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .gr-fs__video, .gr-fs__still { object-fit: cover; transform-origin: 50% 50%; transition: transform 1.2s var(--gr-ease); -webkit-user-drag: none; user-select: none; }
 .gr-fs__still { transition: opacity .35s ease, transform 1.2s var(--gr-ease); }
-.gr-fs.is-run .gr-fs__still { opacity: 0; }   /* the resting photo gives way to the clip once it is playing */
+.gr-fs.is-playing .gr-fs__still { opacity: 0; }   /* the resting photo gives way only once the clip has really moved (a blocked autoplay keeps the photo) */
 .gr-fs__type { pointer-events: none; filter: drop-shadow(0 0 18px rgba(0, 0, 0, .28)); }   /* a soft shade so the white words hold up over the white t-shirt */
 .gr-fs__w, .gr-fs__rb { opacity: 0; }
 .gr-fs__mark { transform-origin: 0 0; transform: translate(571.4px, 487.8px) scale(0.5335); }   /* the wordmark, in the logo's own units, placed as the sentence's last word */
