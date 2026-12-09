@@ -159,22 +159,37 @@
 		} );
 	} );
 
-	/* ---------- Text split into words, so they can animate in one by one ---------- */
+	/* ---------- Text split into words, so they can animate in one by one ----------
+	   The content stays plain text in the templates and the editor: the words are wrapped in
+	   <span class="gr-w"> here, at runtime, just before they animate. Screen readers get each
+	   original text run once (.gr-sr, visually hidden) and skip the word spans (aria-hidden).
+	   Shared with case.js through window.grSplitWords. */
 	function splitWords( root, start ) {
 		var n = start;
+		if ( root.hasAttribute( 'data-gr-split' ) ) return n + root.querySelectorAll( '.gr-w' ).length;
+		root.setAttribute( 'data-gr-split', '' );
 		( function walk( node ) {
 			Array.prototype.slice.call( node.childNodes ).forEach( function ( child ) {
 				if ( child.nodeType === 3 ) {
+					if ( ! /\S/.test( child.textContent ) ) return;
 					var frag = document.createDocumentFragment();
+					var sr = document.createElement( 'span' );
+					sr.className = 'gr-sr';
+					sr.textContent = child.textContent;
+					frag.appendChild( sr );
+					var words = document.createElement( 'span' );
+					words.className = 'gr-words';
+					words.setAttribute( 'aria-hidden', 'true' );
 					child.textContent.split( /(\s+)/ ).forEach( function ( part ) {
 						if ( ! part ) return;
-						if ( /^\s+$/.test( part ) ) { frag.appendChild( document.createTextNode( ' ' ) ); return; }
+						if ( /^\s+$/.test( part ) ) { words.appendChild( document.createTextNode( ' ' ) ); return; }
 						var w = document.createElement( 'span' );
 						w.className = 'gr-w';
 						w.style.setProperty( '--i', n++ );
 						w.textContent = part;
-						frag.appendChild( w );
+						words.appendChild( w );
 					} );
+					frag.appendChild( words );
 					node.replaceChild( frag, child );
 				} else if ( child.nodeType === 1 && child.tagName !== 'BR' ) {
 					walk( child );
@@ -183,6 +198,7 @@
 		} )( root );
 		return n;
 	}
+	window.grSplitWords = splitWords;
 	var wordTriggers = [];
 	// Each link's underline waits for its own last word to finish un-blurring.
 	function tagLinks( el ) {

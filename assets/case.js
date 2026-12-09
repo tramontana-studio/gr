@@ -7,29 +7,8 @@
 	document.documentElement.classList.add( 'gr-js' );
 
 	/* Words: title, intro text and statements fade up one after another */
-	function splitWords( root, start ) {
-		var n = start;
-		( function walk( node ) {
-			Array.prototype.slice.call( node.childNodes ).forEach( function ( child ) {
-				if ( child.nodeType === 3 ) {
-					var frag = document.createDocumentFragment();
-					child.textContent.split( /(\s+)/ ).forEach( function ( part ) {
-						if ( ! part ) return;
-						if ( /^\s+$/.test( part ) ) { frag.appendChild( document.createTextNode( ' ' ) ); return; }
-						var w = document.createElement( 'span' );
-						w.className = 'gr-w';
-						w.style.setProperty( '--i', n++ );
-						w.textContent = part;
-						frag.appendChild( w );
-					} );
-					node.replaceChild( frag, child );
-				} else if ( child.nodeType === 1 && child.tagName !== 'BR' ) {
-					walk( child );
-				}
-			} );
-		} )( root );
-		return n;
-	}
+	// Same runtime splitter as the homepage (motion.js loads first and shares it).
+	var splitWords = window.grSplitWords || function ( root, start ) { return start; };
 
 	var items = [];
 	/* Text: every piece of copy animates in word by word, exactly like the Contact section

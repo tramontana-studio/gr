@@ -363,6 +363,11 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 }
 
 /* Words (About text, Contact): fade up and un-blur one after another when their block reveals */
+/* Runtime word split (motion.js): the original text for screen readers, visually hidden */
+.gr-sr {
+	position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+	overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
 .gr-js .gr-w {
 	display: inline-block; opacity: 0; transform: translateY(.6em); filter: blur(calc(var(--gr-blur) * .6));
 	transition: opacity .3s var(--gr-ease), transform .3s var(--gr-ease), filter .3s var(--gr-ease);   /* leaving: quick */
