@@ -638,7 +638,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-tile.is-active .gr-dm__d--6 { animation-delay: 1.75s; }
 .gr-tile.is-active .gr-dm__cursor { animation: gr-dm-cursor .9s cubic-bezier(.22, 1, .36, 1) 1.05s both; }
 .gr-tile.is-active .gr-dm__press { animation: gr-dm-click .3s ease 2s both; }
-.gr-tile.is-active .gr-dm__ripple { animation: gr-dm-ripple .7s cubic-bezier(.22, 1, .36, 1) 2.08s both; }
+.gr-tile.is-active .gr-dm__ripple { animation: gr-dm-ripple .7s cubic-bezier(.22, 1, .36, 1) 2.08s forwards; }   /* forwards only: with both, the ring showed as an outline round the button before the click */
 .gr-tile.is-active .gr-dm__ui { animation: gr-dm-out .4s ease 2.75s both; }
 .gr-tile.is-active .gr-dm__logo-line { animation: gr-dm-stroke 1.9s cubic-bezier(.45, 0, .25, 1) 3.1s both; }
 .gr-tile.is-active .gr-dm__logo-fill { animation: gr-dm-fill .3s ease-out 3.5s both; }
