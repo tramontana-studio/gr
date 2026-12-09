@@ -1,0 +1,143 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/theme.json",
+    "version": 3,
+    "settings": {
+        "appearanceTools": true,
+        "layout": {
+            "contentSize": "100%",
+            "wideSize": "100%"
+        },
+        "color": {
+            "palette": [
+                {
+                    "slug": "base",
+                    "name": "White",
+                    "color": "#ffffff"
+                },
+                {
+                    "slug": "contrast",
+                    "name": "Black",
+                    "color": "#000000"
+                },
+                {
+                    "slug": "placeholder",
+                    "name": "Placeholder grey",
+                    "color": "#e4e4e4"
+                }
+            ]
+        },
+        "typography": {
+            "fontFamilies": [
+                {
+                    "slug": "sans",
+                    "name": "Switzer",
+                    "fontFamily": "Switzer, Helvetica, Arial, sans-serif",
+                    "fontFace": [
+                        {
+                            "fontFamily": "Switzer",
+                            "fontStyle": "normal",
+                            "fontWeight": "100 900",
+                            "fontDisplay": "swap",
+                            "src": [
+                                "file:./assets/fonts/Switzer-Variable.woff2"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "slug": "serif",
+                    "name": "Serif",
+                    "fontFamily": "\"STIX Two Text\", Georgia, serif"
+                },
+                {
+                    "slug": "mono",
+                    "name": "Mono",
+                    "fontFamily": "\"Geist Mono\", ui-monospace, monospace"
+                }
+            ],
+            "fontSizes": [
+                {
+                    "slug": "small",
+                    "name": "Small (step -1)",
+                    "size": "var(--step-n1)"
+                },
+                {
+                    "slug": "medium",
+                    "name": "Body (step 0)",
+                    "size": "var(--step-0)"
+                },
+                {
+                    "slug": "lead",
+                    "name": "Lead (step 1)",
+                    "size": "var(--step-1)"
+                },
+                {
+                    "slug": "large",
+                    "name": "Large (step 2)",
+                    "size": "var(--step-2)"
+                },
+                {
+                    "slug": "x-large",
+                    "name": "Title (step 3)",
+                    "size": "var(--step-3)"
+                },
+                {
+                    "slug": "xx-large",
+                    "name": "Display (step 4)",
+                    "size": "var(--step-4)"
+                }
+            ],
+            "fluid": false
+        },
+        "spacing": {
+            "padding": true,
+            "blockGap": true
+        }
+    },
+    "styles": {
+        "color": {
+            "background": "var(--wp--preset--color--base)",
+            "text": "var(--wp--preset--color--contrast)"
+        },
+        "typography": {
+            "fontFamily": "var(--wp--preset--font-family--sans)",
+            "fontSize": "var(--wp--preset--font-size--medium)",
+            "lineHeight": "var(--lh-text)"
+        },
+        "spacing": {
+            "blockGap": "0",
+            "padding": {
+                "left": "0",
+                "right": "0"
+            }
+        },
+        "elements": {
+            "link": {
+                "color": {
+                    "text": "inherit"
+                }
+            }
+        }
+    },
+    "templateParts": [
+        {
+            "name": "header",
+            "title": "Header",
+            "area": "header"
+        },
+        {
+            "name": "footer",
+            "title": "Footer",
+            "area": "footer"
+        }
+    ],
+    "customTemplates": [
+        {
+            "name": "case-study",
+            "title": "Case study",
+            "postTypes": [
+                "page"
+            ]
+        }
+    ]
+}

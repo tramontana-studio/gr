@@ -1,0 +1,79 @@
+# Deploys this theme to the live site at https://giampieroriggio.com/new/
+# (IONOS webspace: /new/wp-content/themes/giampiero) over SFTP.
+#
+# - Push to main: deploys, once the repo variable DEPLOY_ON_PUSH is "true".
+#   Until then a push only does a dry run (lists what would change).
+# - Actions tab > "Deploy theme to /new" > Run workflow: dry run by default,
+#   untick "Dry run" to deploy by hand.
+# Only the theme folder on /new is touched. Database, media, /site and the domain root are never touched.
+name: Deploy theme to /new
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run (list what would change, upload nothing)
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-new
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
+      SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+      REMOTE_DIR: /new/wp-content/themes/giampiero
+      DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) || (github.event_name == 'push' && vars.DEPLOY_ON_PUSH != 'true') }}
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$SFTP_HOST" ] || [ -z "$SFTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::warning::IONOS_SFTP_HOST / IONOS_SFTP_USER / IONOS_SFTP_PASSWORD are not set yet, nothing deployed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Dry run: $DRY_RUN"
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - name: Install lftp
+        if: steps.check.outputs.ready == 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Check the target folder
+        if: steps.check.outputs.ready == 'true'
+        # Refuses to go on unless the theme already exists at REMOTE_DIR (guards against a wrong path).
+        run: |
+          lftp -c "set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 20;
+            open --env-password -u \"$SFTP_USER\" sftp://$SFTP_HOST;
+            cls -1 $REMOTE_DIR/style.css $REMOTE_DIR/functions.php" \
+          || { echo "::error::$REMOTE_DIR/style.css not found on the server, aborting."; exit 1; }
+
+      - name: Upload theme
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          FLAGS=""
+          if [ "$DRY_RUN" = "true" ]; then FLAGS="--dry-run"; echo "DRY RUN: nothing is uploaded or deleted."; fi
+          lftp -c "set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 20;
+            open --env-password -u \"$SFTP_USER\" sftp://$SFTP_HOST;
+            mirror --reverse --delete --no-perms --parallel=4 --verbose $FLAGS \
+              --exclude '^\.git' --exclude-glob README.md --exclude-glob .DS_Store \
+              ./ $REMOTE_DIR"
+
+      - name: Check the live site
+        if: steps.check.outputs.ready == 'true' && env.DRY_RUN != 'true'
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://giampieroriggio.com/new/)
+          echo "https://giampieroriggio.com/new/ answered $code"
+          [ "$code" = "200" ] || { echo "::error::Homepage did not return 200 after the deploy."; exit 1; }
