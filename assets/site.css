@@ -250,7 +250,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 	.gr-contact__grid { padding-bottom: var(--space-128); }
 	.gr-contact__left { display: contents; }
 	.gr-contact__lead { grid-column: 1 / -1; order: 1; max-width: 280px; }
-	.gr-contact__links { order: 2; margin-top: var(--space-48); }
+	.gr-contact__links { order: 2; margin-top: var(--space-48); font-size: var(--t-list); }   /* same size as the Clients and Awards lists (user, 2026-12-09) */
 	.gr-contact__note { grid-column: 1 / -1; order: 3; margin-top: var(--space-32) !important; }
 	/* Accordion rows: top/bottom padding 2/3 of the earlier 28px (user, 2026-12-08), about 82px tall before, titles the same size as the client list, thin 22px plus at the right margin */
 	.gr-services .gr-section-label { margin-bottom: var(--space-24); }
