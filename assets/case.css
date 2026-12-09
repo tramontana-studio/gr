@@ -166,6 +166,9 @@
 	.gr-next:hover .gr-next__title { color: #8c8c8c; }
 }
 /* Arriving through the push: the title is already in place, so it shows at once (the rest reveals as usual) */
+html.gr-push-hold body { visibility: hidden; }   /* until case.js has set up the reveals (the title and the header stay, as on the page before) */
+html.gr-push-hold .gr-header, html.gr-push-hold .gr-m-intro__title { visibility: visible; }
+html.gr-push-fonts body, html.gr-push-fonts .gr-header, html.gr-push-fonts .gr-m-intro__title { visibility: hidden; }   /* fonts not in yet */
 html.gr-pushed .gr-m-intro__title .gr-w { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
 .gr-case .gr-contact .gr-section-label { margin-top: var(--gr-m-space); }
 

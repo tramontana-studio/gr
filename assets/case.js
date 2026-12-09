@@ -2,7 +2,10 @@
    staggered inside each module. Section labels, slider tiles and Contact are handled by motion.js. */
 ( function () {
 	var mods = document.querySelectorAll( '.gr-m' );
-	if ( ! mods.length ) return;
+	// Arriving through the push: the head script holds the page (all but the title) hidden until the
+	// copy below has been split and set to its "before" state, so it never flashes up and then vanishes.
+	function release() { document.documentElement.classList.remove( 'gr-push-hold' ); }
+	if ( ! mods.length ) { release(); return; }
 	var reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 	document.documentElement.classList.add( 'gr-js' );
 
@@ -40,8 +43,10 @@
 
 	if ( ! ( 'IntersectionObserver' in window ) || reduce ) {
 		items.forEach( function ( el ) { el.classList.add( 'is-in' ); } );
+		release();
 		return;
 	}
+	release();
 	var io = new IntersectionObserver( function ( entries ) {
 		entries.forEach( function ( en ) {
 			if ( en.isIntersecting ) { en.target.classList.add( 'is-in' ); return; }

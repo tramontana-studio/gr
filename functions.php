@@ -92,7 +92,12 @@ add_action( 'wp_head', function () {
 		sessionStorage.removeItem( 'gr-push' );
 		if ( ! pushed || Date.now() - pushed.t > 8000 || pushed.path !== location.pathname ) pushed = null;
 	} catch ( e ) { pushed = null; }
-	if ( pushed ) d.classList.add( 'gr-pushed' );
+	if ( pushed ) {
+		// Hold the page until case.js has set up the reveals, and the title until its fonts are in (no fallback
+		// font flashing in and swapping): the browser keeps the old page, with the title in the same place, on screen meanwhile.
+		d.classList.add( 'gr-pushed', 'gr-push-hold', 'gr-push-fonts' );
+		setTimeout( function () { d.classList.remove( 'gr-push-hold' ); }, 2000 );   // safety
+	}
 	else d.classList.add( 'gr-fonts-pending' );
 	// Page transition: if we arrive through the circle wipe, keep the screen covered until transition.js reveals it.
 	var arrive = null;
@@ -113,7 +118,7 @@ add_action( 'wp_head', function () {
 		if ( done ) return;
 		done = true;
 		if ( window.performance && performance.mark ) performance.mark( 'gr-fonts-shown' );
-		d.classList.remove( 'gr-fonts-pending' );
+		d.classList.remove( 'gr-fonts-pending', 'gr-push-fonts' );
 		window.__grShown = true;
 		window.dispatchEvent( new Event( 'gr:shown' ) );
 		if ( arrive ) {
@@ -124,7 +129,7 @@ add_action( 'wp_head', function () {
 			setTimeout( ready, reduce || pushed ? 0 : 700 );
 		}
 	}
-	setTimeout( show, 2000 );   // safety: never leave the page hidden
+	setTimeout( show, pushed ? 600 : 2000 );   // safety: never leave the page hidden
 	if ( ! document.fonts || ! document.fonts.load ) { show(); return; }
 	var faces = [
 		[ '500 1em Switzer', 'Aa' ],
