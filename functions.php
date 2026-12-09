@@ -12,6 +12,7 @@ require_once __DIR__ . '/inc/tile-dm-online-shop.php';
 require_once __DIR__ . '/inc/tile-husqvarna.php';
 require_once __DIR__ . '/inc/tile-images.php';
 require_once __DIR__ . '/inc/home-page.php';
+require_once __DIR__ . '/inc/project-order.php';
 require_once __DIR__ . '/inc/heatmap.php';
 require_once __DIR__ . '/inc/legal.php';
 

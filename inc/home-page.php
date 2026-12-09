@@ -7,7 +7,7 @@
  * Tiles: each slider tile is a Group block (class "gr-tile") holding a media Group with a class like
  * "gr-img-handelsblatt" (inc/tile-images.php turns it into the animation or image) and a title
  * paragraph linking to /work/<slug>/. Drag tiles to reorder them; the "Next project" order follows
- * (inc/work.php). New tiles: inserter > Patterns > "Homepage tiles".
+ * (inc/work.php). The order can also be set under "Project order" in wp-admin (inc/project-order.php). New tiles: inserter > Patterns > "Homepage tiles".
  */
 
 /** The default homepage content (what the page is created with). */
