@@ -416,6 +416,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	transform: translate(-50%, -50%) scale(0); transition: transform .35s cubic-bezier(.22, 1, .36, 1);
 }
 .gr-cursor--soon.is-on span { transform: translate(-50%, -50%) scale(1); }
+.gr-cursor--soon span { font-size: calc(var(--t-small) * .82); }   /* the slider cursor text is a little smaller than the touch circle's */
 /* Default cursor: white dot, difference blend; replaces the native cursor on mouse devices (JS adds .gr-has-cursor) */
 @media (pointer: fine) {
 	html.gr-has-cursor, html.gr-has-cursor * { cursor: none !important; }
