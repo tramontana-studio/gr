@@ -241,6 +241,8 @@ html.gr-pushed .gr-m-intro__title .gr-w { opacity: 1 !important; transform: none
 /* ---------- Image at its own proportions (extra class gr-natural on a filled media slot): no crop ---------- */
 .wp-block-cover.gr-ph.gr-natural:has(> .wp-block-cover__image-background) { aspect-ratio: auto !important; display: block; background: none; }
 .wp-block-cover.gr-ph.gr-natural > img.wp-block-cover__image-background { position: static; width: 100%; height: auto; }
+/* Phones: mosaic images at their own proportions sit flush, no white line under each (user, 2026-12-10, Husqvarna) */
+@media (max-width: 767px) { .gr-m-mosaic > .gr-ph.gr-natural > img.wp-block-cover__image-background { display: block; } }
 
 /* A colour band right after a full-bleed image touches it, no white gap (user, 2026-12-09, Babor) */
 :where(.gr-case__content, .is-root-container) > .gr-m-media.is-full + .gr-m-band { margin-top: 0; }
