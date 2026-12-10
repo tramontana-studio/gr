@@ -151,8 +151,14 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-tile__media { aspect-ratio: 4 / 5; background: var(--gr-grey); transition: background .3s; }
 .gr-tile:hover .gr-tile__media { background: #d6d6d6; }
 .gr-tile__title { margin-top: var(--space-s) !important; font-size: var(--t-body); font-weight: 500; line-height: var(--lh-text); }
-.gr-tile__title a { text-decoration: none; }
-.gr-tile__title a:hover { text-decoration: none; }   /* no underline on the tile titles */
+/* Tile titles: the underline draws in on hover, like the footer links (user, 2026-12-09) */
+.gr-tile__title a {
+	text-decoration: none;
+	background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 .06em;
+	transition: background-size var(--gr-fast, .35s) var(--gr-ease, ease);
+	padding-bottom: .04em;
+}
+.gr-tile:hover .gr-tile__title a, .gr-tile__title a:focus-visible { background-size: 100% .06em; text-decoration: none; }
 
 /* Services accordion */
 .gr-services .gr-section-label { margin-bottom: var(--space-24); }
