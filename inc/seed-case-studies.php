@@ -35,7 +35,7 @@ $case_studies[] = array(
 	'title' => 'Handelsblatt digital trend reports, backed by AI',
 	'body'  => gr_m_intro(
 		'In a world where digital content grows more complex and fragmented by the day, finding accurate information has become harder than ever. Navigating this overwhelming flood of data demands new solutions. So we asked ourselves: What if interfaces become intelligent? The result: A smart, interactive platform that is built and constantly grows through the seamless collaboration between humans and AI.',
-		array( 'Client' => 'Handelsblatt Research Institute', 'Year' => '2024', 'Agency' => 'WongDoody, Infosys', 'Type' => 'UX/UI, Team lead' )
+		array( 'Client' => 'Handelsblatt Research Institute', 'Year' => '2024', 'Agency' => 'WongDoody, Infosys', 'Type' => 'Creative direction, UX/UI, Team lead' )
 	)
 	. gr_m_media_full( array( '', $img( 'Handelsblatt_hero_d' ) ), array( 'square', $img( 'Handelsblatt_hero_m' ) ) )
 	. gr_m_awards( array(

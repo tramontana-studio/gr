@@ -732,3 +732,106 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	.gr-tile__media > .gr-fs { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
 	.gr-tile.is-center .gr-tile__media > .gr-fs { filter: grayscale(0); }
 }
+/* 4711 tile (inc/tile-4711.php). At rest: the purple bottle with the shop carousel's round prev/next buttons.
+   On hover the light moves on each slide while it shows (shadow and glow swing round the bottle), "next" is pressed twice (green, then blue),
+   the buttons fade, the blue bottle and shadow fade away to the empty gradient and the white No 4711 logo draws and fills. */
+.gr-47 { width: 100%; height: 100%; }
+.gr-47__press, .gr-47__ripple { transform-box: fill-box; transform-origin: center; }
+.gr-47__ui { transform-origin: 500px 625px; transition: transform 1.2s var(--gr-ease); }   /* counter-scaled against the tile zoom, so the arrows and dots keep their size and place */
+.gr-47__shade { mix-blend-mode: multiply; }
+.gr-47__glow { mix-blend-mode: screen; }
+.gr-47__sun { mix-blend-mode: soft-light; opacity: 0; }
+.gr-47__ripple, .gr-47__logo-line, .gr-47__logo-fill, .gr-47__dots { opacity: 0; }
+.gr-47__logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+@keyframes gr-47-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gr-47-out { from { opacity: 1; } to { opacity: 0; } }
+/* the light source travels from the left towards the top: the shadow swings clockwise round the bottle and grows */
+@keyframes gr-47-light { from { transform: rotate(-2deg); } to { transform: rotate(6deg) scale(1.04); } }
+@keyframes gr-47-sun { from { opacity: 0; transform: none; } 30% { opacity: 1; } to { opacity: 1; transform: translate(110px, -45px); } }
+/* three slides of 1000: holds, then .85s moves starting at 1.4s and 2.85s (of 3.7s), fast in the middle and settling softly */
+@keyframes gr-47-track {
+	0%, 37.84% { transform: none; animation-timing-function: cubic-bezier(.77, 0, .18, 1); }
+	60.81%, 77.03% { transform: translateX(-1000px); animation-timing-function: cubic-bezier(.77, 0, .18, 1); }
+	100% { transform: translateX(-2000px); }
+}
+@keyframes gr-47-dot {
+	0%, 37.84% { transform: none; animation-timing-function: cubic-bezier(.77, 0, .18, 1); }
+	60.81%, 77.03% { transform: translateX(32px); animation-timing-function: cubic-bezier(.77, 0, .18, 1); }
+	100% { transform: translateX(64px); }
+}
+@keyframes gr-47-click { 0%, 100% { transform: none; } 40% { transform: scale(.86); } }
+@keyframes gr-47-fillbtn { 0%, 100% { fill-opacity: 0; } 40% { fill-opacity: .22; } }
+@keyframes gr-47-ripple { from { opacity: .9; transform: none; } to { opacity: 0; transform: scale(1.6); } }
+@keyframes gr-47-stroke { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+.gr-tile.is-active .gr-47__light { animation: gr-47-light 2.6s cubic-bezier(.4, 0, .3, 1) both; }
+.gr-tile.is-active .gr-47__sun { animation: gr-47-sun 2.6s cubic-bezier(.4, 0, .3, 1) both; }
+.gr-tile.is-active .gr-47__slide--green .gr-47__light, .gr-tile.is-active .gr-47__slide--green .gr-47__sun { animation-delay: 1.3s; }
+.gr-tile.is-active .gr-47__slide--blue .gr-47__light, .gr-tile.is-active .gr-47__slide--blue .gr-47__sun { animation-delay: 2.75s; }
+.gr-tile.is-active .gr-47__track { animation: gr-47-track 3.7s linear both; }
+.gr-tile.is-active .gr-47__dots { animation: gr-47-in .3s ease .1s both; }
+.gr-tile.is-active .gr-47__dot { animation: gr-47-dot 3.7s linear both; }
+.gr-tile.is-active .gr-47__press { animation: gr-47-click .28s ease 1.2s, gr-47-click .28s ease 2.65s; }
+.gr-tile.is-active .gr-47__press circle { animation: gr-47-fillbtn .28s ease 1.2s, gr-47-fillbtn .28s ease 2.65s; }
+.gr-tile.is-active .gr-47__ripple { animation: gr-47-ripple .7s cubic-bezier(.22, 1, .36, 1) forwards; }   /* forwards only, so the ring never shows before its click */
+.gr-tile.is-active .gr-47__ripple--1 { animation-delay: 1.28s; }
+.gr-tile.is-active .gr-47__ripple--2 { animation-delay: 2.73s; }
+.gr-tile.is-active .gr-47__ui { animation: gr-47-out .35s ease 4.6s both; }
+/* the blue bottle, shadow and glow fade one by one (an opacity on their group would cut the blend layers off the backdrop) */
+.gr-tile.is-active .gr-47__fade { animation: gr-47-out 1s ease-in-out 4.8s both; }
+.gr-tile.is-active .gr-47__slide--blue .gr-47__sun { animation: gr-47-sun 2.6s cubic-bezier(.4, 0, .3, 1) 2.75s both, gr-47-out 1s ease-in-out 4.8s forwards; }
+.gr-tile.is-active .gr-47__logo-line { animation: gr-47-stroke 1.9s cubic-bezier(.45, 0, .25, 1) 5.4s both; }
+.gr-tile.is-active .gr-47__logo-fill { animation: gr-47-in .35s ease-out 5.85s both; }
+.gr-47.gr-reset * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gr-47 *, .gr-47 { animation: none !important; transition: none !important; } }
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile:hover .gr-tile__media > svg.gr-47 { transform: scale(1.08); transition: filter var(--gr-slow) var(--gr-ease), transform 3.3s cubic-bezier(.3, .2, .2, 1); }
+	.gr-tile:hover .gr-47__ui { transform: scale(.9259); transition: transform 3.3s cubic-bezier(.3, .2, .2, 1); }
+}
+@media (max-width: 767px) {
+	.gr-tile__media > svg.gr-47 { transition: filter var(--gr-slow) var(--gr-ease), transform 1.2s var(--gr-ease); }
+	.gr-tile.is-center .gr-tile__media > svg.gr-47 { transform: scale(1.08); transition: filter var(--gr-slow) var(--gr-ease), transform 3.3s cubic-bezier(.3, .2, .2, 1); }
+	.gr-tile.is-center .gr-47__ui { transform: scale(.9259); transition: transform 3.3s cubic-bezier(.3, .2, .2, 1); }
+}
+
+/* Brainhouse247 tile (inc/tile-brainhouse247.php). At rest: the iPhone on the concrete steps.
+   On hover (or as the live tile on a phone) the view pushes in slowly towards the phone while the long mobile page scrolls inside the screen
+   in three thumb flicks (quick push, long ease-out, a pause to read); then a 30% black overlay fades in and the white logo draws and fills.
+   The screen layer is in the screen's own pixels (368 x 793) inside a 1000 x 1250 design box that site.js scales to cover the tile (--k);
+   one matrix3d lays it onto the photo's screen, so at rest it matches the photo exactly. */
+.gr-bh { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.gr-bh__zoom { position: absolute; inset: 0; transform-origin: 50.15% 49.2%; transition: transform 1.2s var(--gr-ease); }
+.gr-bh__photo, .gr-bh__logo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.gr-bh__design { position: absolute; left: 50%; top: 50%; width: 1000px; height: 1250px; margin: -625px 0 0 -500px; transform: scale(var(--k, 1)); visibility: hidden; pointer-events: none; }
+.gr-bh.is-sized .gr-bh__design { visibility: visible; }   /* until site.js has sized the box the photo alone shows (it already shows the same screen) */
+.gr-bh__screen { position: absolute; left: 0; top: 0; width: 368px; height: 793px; overflow: hidden; border-radius: 34px; clip-path: inset(0 round 34px); transform-origin: 0 0;
+	transform: matrix3d(0.733079801, 0.394587392, 0, -3.38614651e-06, -0.599156835, 0.485607248, 0, 4.4535459e-06, 0, 0, 1, 0, 604.497405, 350.798248, 0, 1); }
+.gr-bh__page { position: absolute; left: 0; top: 0; display: block; width: 368px; height: 8000px; transform: translateY(-3141px); }   /* page y 3141 is where the mockup's screen starts */
+.gr-bh__shadow { position: absolute; inset: 0; background-size: 100% 100%; }   /* the shadow falling across the phone's bottom-left, fixed to the phone while the page moves */
+.gr-bh__island { position: absolute; left: 127.5px; top: 14px; width: 113px; height: 30px; border-radius: 15px; background: #000; }
+.gr-bh__dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); opacity: 0; pointer-events: none; }
+.gr-bh__logo { pointer-events: none; }
+@keyframes gr-bh-scroll {   /* 5s: hold, then three flicks with pauses (times in the comments) */
+	0%, 11% { transform: translateY(-3141px); animation-timing-function: cubic-bezier(.33, .45, .1, 1); }   /* 0 - 0.55s */
+	30%, 45% { transform: translateY(-3700px); animation-timing-function: cubic-bezier(.33, .45, .1, 1); }  /* 1.5 - 2.25s */
+	66%, 80% { transform: translateY(-4420px); animation-timing-function: cubic-bezier(.33, .45, .1, 1); }  /* 3.3 - 4.0s */
+	100% { transform: translateY(-5010px); }                                                                /* 5.0s */
+}
+@keyframes gr-bh-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gr-bh-stroke { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+.gr-bh__logo path { opacity: 0; }
+.gr-bh__logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.gr-tile.is-active .gr-bh__zoom { transform: scale(1.07); transition: transform 6.5s cubic-bezier(.4, .1, .3, 1); }
+.gr-tile.is-active .gr-bh__page { animation: gr-bh-scroll 5s linear both; }
+.gr-tile.is-active .gr-bh__dim { animation: gr-bh-in .7s ease 5.05s both; }
+.gr-tile.is-active .gr-bh__logo-line { animation: gr-bh-stroke 1.9s cubic-bezier(.45, 0, .25, 1) 5.3s both; }
+.gr-tile.is-active .gr-bh__logo-fill { animation: gr-bh-in .3s ease-out 5.7s both; }
+.gr-bh.gr-reset *:not(.gr-bh__zoom) { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gr-bh *, .gr-bh { animation: none !important; transition: none !important; } }
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile__media > .gr-bh { filter: grayscale(1); transition: filter var(--gr-slow) var(--gr-ease); }
+	.gr-tile:hover .gr-tile__media > .gr-bh { filter: grayscale(0); }
+}
+@media (max-width: 767px) {
+	.gr-tile__media > .gr-bh { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
+	.gr-tile.is-center .gr-tile__media > .gr-bh { filter: grayscale(0); }
+}

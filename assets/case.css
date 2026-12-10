@@ -117,13 +117,16 @@
 .gr-case__content > .gr-m-film + .gr-m-film { margin-top: var(--space-xl); }
 
 /* ---------- Awards: rows of logo + lines, columns 4–9 ---------- */
-.gr-m-awards { row-gap: var(--space-l); }
+/* Compact (user, 2026-12-09, Handelsblatt): smaller logos, small text size, tighter rows */
+.gr-m-awards { row-gap: var(--space-16); }
 .gr-m-awards > * { grid-column: 4 / span 6; }
-.gr-m-awards__label { padding-top: 0; }
-.gr-m-awards__row { display: grid; grid-template-columns: subgrid; align-items: start; }
-.gr-m-awards__row > .gr-ph { grid-column: 1 / span 2; }
-.gr-m-awards__text { grid-column: 4 / span 3; font-size: var(--t-body); line-height: var(--lh-text); }
-.gr-m-awards__text p + p { margin-top: .6em; }
+.gr-m-awards__label { padding-top: 0; margin-bottom: var(--space-32) !important; }   /* 32 + the 16px row gap = 48px above the first line */
+.gr-m-awards__row { display: grid; grid-template-columns: subgrid; align-items: start; border-top: 1px solid #000; padding-top: var(--space-16); }   /* line divider above each award, like the accordion lines */
+.gr-m-awards__row > .gr-ph { grid-column: 1 / span 2; width: 60%; }
+.gr-m-awards__text { grid-column: 3 / span 4; font-size: var(--t-small); line-height: var(--lh-text); }
+.gr-m-awards__text p + p { margin-top: var(--space-16) !important; }
+.gr-m-awards__row:not(:has(.gr-m-awards__text p + p)) { align-items: center; }   /* a single-line award sits centred on its logo */
+.gr-m-awards__text:has(p + p) { padding-block: var(--space-16); }   /* several lines: the same 16px above and below the text as between its paragraphs */
 
 /* ---------- Image slider (reuses the homepage slider) ---------- */
 .gr-works.gr-m-slider { margin-top: 0; --tile-span: 8; }
@@ -216,7 +219,7 @@ html.gr-pushed .gr-m-intro__title .gr-w { opacity: 1 !important; transform: none
 	.gr-m-mosaic > .gr-ph.is-style-wide, .gr-m-mosaic > .gr-ph.is-style-landscape, .gr-m-mosaic > .gr-ph.is-style-video { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
 	.gr-m-masonry { columns: 2; }
 	.gr-m-awards__row > .gr-ph { grid-column: 1 / span 3; }
-	.gr-m-awards__text { grid-column: 1 / -1; margin-top: var(--space-s); }
+	.gr-m-awards__text { grid-column: 1 / -1; margin-top: var(--space-8); }
 	.gr-m-stagger > .gr-ph, .gr-m-stagger > .gr-ph:nth-of-type(even) { grid-column: 1 / span 3; }
 	.gr-m-stagger > .gr-ph:nth-of-type(even) { grid-column: 2 / span 3; }
 	.gr-m-stagger > p { grid-column: 1 / -1; }
