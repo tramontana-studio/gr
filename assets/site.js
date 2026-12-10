@@ -99,16 +99,14 @@
 		} );
 
 		if ( fine ) {
-			/* ---------- Trackpad / horizontal wheel: follow smoothly, then settle on a tile ---------- */
+			/* ---------- Trackpad / horizontal wheel: follow smoothly, no snapping ---------- */
 			var settle = 0;
 			slider.addEventListener( 'wheel', function ( e ) {
 				if ( e.ctrlKey || Math.abs( e.deltaX ) <= Math.abs( e.deltaY ) ) return;   // vertical stays with the page
 				e.preventDefault();
 				var d = e.deltaX * ( e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? slider.clientWidth : 1 );
 				var to = clamp( base() + d );
-				glide( to, TAU_WHEEL );
-				clearTimeout( settle );
-				settle = setTimeout( function () { glide( snapTo( to ), TAU_SNAP ); }, 140 );
+				glide( to, TAU_WHEEL );   // no settle afterwards: the slider stays where the user leaves it (user 2026-12-10)
 			}, { passive: false } );
 
 			/* ---------- Mouse drag with release inertia ---------- */
@@ -137,7 +135,7 @@
 				var a = samples[ 0 ], b = samples[ samples.length - 1 ];
 				var v = b[ 0 ] > a[ 0 ] ? ( a[ 1 ] - b[ 1 ] ) / ( b[ 0 ] - a[ 0 ] ) : 0;   // scroll px per ms
 				var projected = slider.scrollLeft + Math.max( -2, Math.min( 2, v ) ) * 220;
-				glide( snapTo( projected ), TAU_RELEASE );
+				glide( projected, TAU_RELEASE );   // inertia only, no snap to a tile (user 2026-12-10)
 			} );
 			slider.addEventListener( 'click', function ( e ) { if ( moved ) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true );
 			slider.addEventListener( 'dragstart', function ( e ) { e.preventDefault(); } );
