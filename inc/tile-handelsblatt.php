@@ -39,6 +39,6 @@ function giampiero_tile_handelsblatt() {
 		. '<circle class="gr-hb__dot gr-hb__dot--2" cx="352" cy="1444" r="37.5" fill="#f07f00"/>'
 		. $p
 		. '</g></g>'
-		. '<g class="gr-hb__logo" transform="translate(370.1 939.4) scale(1.05)"><path class="gr-hb__logo-fill" fill="#fff" fill-rule="evenodd" d="' . $logo . '"/><path class="gr-hb__logo-line" pathLength="1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" d="' . $logo . '"/></g>'
+		. '<g class="gr-hb__logo" transform="translate(429.2 956) scale(.924)"><path class="gr-hb__logo-fill" fill="#fff" fill-rule="evenodd" d="' . $logo . '"/><path class="gr-hb__logo-line" pathLength="1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" d="' . $logo . '"/></g>'
 		. '</svg>';
 }

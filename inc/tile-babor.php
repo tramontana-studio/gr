@@ -28,6 +28,6 @@ function giampiero_tile_babor() {
 		. '</g>'
 		. '<g class="gr-bb__hearticon" transform="translate(500 625) scale(.53)"><path d="M0 46C-62 6-52-44-22-44-8-44 0-34 0-30 0-34 8-44 22-44 52-44 62 6 0 46Z" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/></g>'
 		. '</g>'
-		. '<g class="gr-bb__logo" transform="translate(244.4 566) scale(1.26)"><path class="gr-bb__logo-fill" fill="#fff" fill-rule="evenodd" d="' . $logo . '"/><path class="gr-bb__logo-line" pathLength="1" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="' . $logo . '"/></g>'
+		. '<g class="gr-bb__logo" transform="translate(275.5 573) scale(1.109)"><path class="gr-bb__logo-fill" fill="#fff" fill-rule="evenodd" d="' . $logo . '"/><path class="gr-bb__logo-line" pathLength="1" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="' . $logo . '"/></g>'
 		. '</svg>';
 }
