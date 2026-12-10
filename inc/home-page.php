@@ -153,3 +153,14 @@ add_filter( 'render_block_core/group', function ( $html, $block ) {
 	}
 	return $add ? substr_replace( $html, substr( $tag[0], 0, -1 ) . $add . '>', 0, strlen( $tag[0] ) ) : $html;
 }, 5, 2 );
+
+/**
+ * Slider tiles don't open their case for now ("Coming soon"): the title is printed as plain text. The links stay in the
+ * page content (project order and the case pages' next-project links read them), they are only dropped when rendering.
+ */
+add_filter( 'render_block_core/paragraph', function ( $html, $block ) {
+	if ( false === strpos( ' ' . ( $block['attrs']['className'] ?? '' ) . ' ', ' gr-tile__title ' ) ) {
+		return $html;
+	}
+	return preg_replace( '#<a\b[^>]*>(.*?)</a>#s', '$1', $html );
+}, 10, 2 );

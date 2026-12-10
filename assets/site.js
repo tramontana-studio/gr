@@ -185,13 +185,6 @@
 		window.addEventListener( 'load', queue );
 		queue();
 
-		/* ---------- A click on a tile's picture opens its case, like the title link (a drag never counts: the slider swallows that click) ---------- */
-		slider.addEventListener( 'click', function ( e ) {
-			if ( e.defaultPrevented || ! e.target.closest || e.target.closest( 'a, button' ) ) return;
-			var m = e.target.closest( '.gr-tile__media' ), a = m && m.closest( '.gr-tile' ).querySelector( '.gr-tile__title a' );
-			if ( a && a.getAttribute( 'href' ) && a.getAttribute( 'href' ) !== '#' ) window.location.href = a.href;
-		} );
-
 		/* ---------- ROLF BENZ tile: the spec card types out fast (all lines in parallel) at the start of the sequence ----------
 		   Per-character <tspan>s are hidden through their fill (works in every browser) and shown by timers. */
 		( function () {
@@ -290,10 +283,8 @@
 				};
 			}
 
-			/* Brainhouse247: the design box is scaled to cover the tile (--k). On leave the page, the overlay and the logo ease back from wherever
-			   they are (hold() pins the current values before the animation is dropped, reset() lets them transition home); on enter they start clean. */
+			/* Brainhouse247: the design box holding the screen layer is scaled to cover the tile (--k). Enter and leave work like the other tiles. */
 			function screen( root ) {
-				var parts = [ [ '.gr-bh__page', [ 'transform' ], 'transform .9s cubic-bezier(.4, 0, .2, 1)' ], [ '.gr-bh__dim', [ 'opacity' ], 'opacity .5s ease' ], [ '.gr-bh__logo-fill', [ 'opacity' ], 'opacity .4s ease' ], [ '.gr-bh__logo-line', [ 'opacity', 'stroke-dashoffset' ], 'opacity .4s ease' ] ].map( function ( p ) { return [ root.querySelector( p[ 0 ] ), p[ 1 ], p[ 2 ] ]; } ), held = false, timer = 0;
 				function size() {
 					var w = root.clientWidth, h = root.clientHeight;
 					if ( ! w || ! h ) return;
@@ -302,24 +293,10 @@
 				}
 				size();
 				if ( 'ResizeObserver' in window ) new ResizeObserver( size ).observe( root ); else window.addEventListener( 'resize', size );
-				function clear() { clearTimeout( timer ); parts.forEach( function ( p ) { p[ 1 ].forEach( function ( k ) { p[ 0 ].style.removeProperty( k ); } ); p[ 0 ].style.removeProperty( 'transition' ); } ); }
-				return {
-					hold: function () {
-						parts.forEach( function ( p ) { var cs = getComputedStyle( p[ 0 ] ); p[ 0 ].style.transition = 'none'; p[ 1 ].forEach( function ( k ) { p[ 0 ].style.setProperty( k, cs.getPropertyValue( k ) ); } ); } );
-						held = true;
-					},
-					forward: clear,
-					reset: function () {
-						if ( ! held ) { clear(); return; }
-						held = false;
-						void root.getBoundingClientRect();
-						parts.forEach( function ( p ) { p[ 0 ].style.transition = p[ 2 ]; p[ 1 ].forEach( function ( k ) { p[ 0 ].style.removeProperty( k ); } ); } );
-						clearTimeout( timer ); timer = setTimeout( clear, 1000 );
-					}
-				};
+				return { forward: function () {}, reset: function () {} };
 			}
 
-			slider.querySelectorAll( '.gr-hb, .gr-bb, .gr-dm, .gr-hq, .gr-fs, .gr-47, .gr-bh' ).forEach( function ( svg ) {
+			slider.querySelectorAll( '.gr-hb, .gr-bb, .gr-dm, .gr-hq, .gr-fs, .gr-47, .gr-bh, .gr-hs' ).forEach( function ( svg ) {
 				var tile = svg.closest( '.gr-tile' ), anims = [], active = false, extra = svg.classList.contains( 'gr-bb' ) ? morph( svg ) : svg.classList.contains( 'gr-fs' ) ? clip( svg ) : svg.classList.contains( 'gr-bh' ) ? screen( svg ) : null, OUT = 300, IN = 400;
 				function want() { return tile.classList.contains( 'is-live' ) || ( tile.matches( ':hover' ) && fine.matches ); }
 				function cancel() { anims.forEach( function ( a ) { a.onfinish = null; a.cancel(); } ); anims = []; svg.style.removeProperty( 'filter' ); svg.querySelectorAll( '.gr-bb__photo, .gr-hb__photo' ).forEach( function ( p ) { p.style.removeProperty( 'transition' ); } ); }
@@ -336,7 +313,7 @@
 					if ( extra ) extra.forward();
 				}
 				/* Leave works like the Rolf Benz tile: the animation simply stops and the tile is back at rest (the CSS transitions ease the photo and zoom back). */
-				function leave() { cancel(); if ( extra && extra.hold ) extra.hold(); tile.classList.remove( 'is-active' ); if ( extra ) extra.reset(); }
+				function leave() { cancel(); tile.classList.remove( 'is-active' ); if ( extra ) extra.reset(); }
 				function sync() {
 					var on = want();
 					if ( on && ! active ) { active = true; enter(); } else if ( ! on && active ) { active = false; leave(); }

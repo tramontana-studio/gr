@@ -806,6 +806,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-bh__screen { position: absolute; left: 0; top: 0; width: 368px; height: 793px; overflow: hidden; border-radius: 34px; clip-path: inset(0 round 34px); transform-origin: 0 0;
 	transform: matrix3d(0.733079801, 0.394587392, 0, -3.38614651e-06, -0.599156835, 0.485607248, 0, 4.4535459e-06, 0, 0, 1, 0, 604.497405, 350.798248, 0, 1); }
 .gr-bh__page { position: absolute; left: 0; top: 0; display: block; width: 368px; height: 8000px; transform: translateY(-3141px); }   /* page y 3141 is where the mockup's screen starts */
+.gr-bh .gr-bh__page, .gr-bh .gr-bh__logo path { transition: none; }   /* on leave they go straight back to rest, like the other tiles (a shared svg rule would otherwise ease them) */
 .gr-bh__shadow { position: absolute; inset: 0; background-size: 100% 100%; }   /* the shadow falling across the phone's bottom-left, fixed to the phone while the page moves */
 .gr-bh__island { position: absolute; left: 127.5px; top: 14px; width: 113px; height: 30px; border-radius: 15px; background: #000; }
 .gr-bh__dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); opacity: 0; pointer-events: none; }
@@ -834,4 +835,34 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 @media (max-width: 767px) {
 	.gr-tile__media > .gr-bh { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
 	.gr-tile.is-center .gr-tile__media > .gr-bh { filter: grayscale(0); }
+}
+
+/* #hautstark tile (inc/tile-hautstark.php). At rest: her profile and the hand smoothing cream onto the neck.
+   On hover (or as the live tile on a phone) the photo first zooms in, the photo turns greyscale as the campaign's blue fades in over it, then the white #hautstark logo is written on
+   in quick strokes through a mask of pen paths (each path's delay and length are inline), then the tagline fades up. */
+.gr-hs { display: block; width: 100%; height: 100%; }
+.gr-hs__zoom { transform-box: view-box; transform-origin: 450px 600px; transform: scale(1.22); transition: transform 1.2s var(--gr-ease); }   /* starts already close in */
+.gr-hs__dim { fill: #1a42b3; opacity: 0; mix-blend-mode: multiply; }   /* the campaign blue (from the supplied swatch), multiplied over the greyscale photo */
+.gr-hs__pen path { stroke-dasharray: 1 2; stroke-dashoffset: 1.02; opacity: 0; }
+.gr-hs__logo, .gr-hs__tag, .gr-hs__grey { opacity: 0; }
+.gr-hs__tag { transform-box: fill-box; }
+@keyframes gr-hs-dim { from { opacity: 0; } to { opacity: .85; } }
+@keyframes gr-hs-pen { from { opacity: 1; stroke-dashoffset: 1.02; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes gr-hs-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gr-hs-tag { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+.gr-tile.is-active .gr-hs__zoom { transform: scale(1.4); transition: transform 1.1s cubic-bezier(.65, 0, .25, 1); }   /* the zoom comes first, then the pen */
+.gr-tile.is-active .gr-hs__dim { animation: gr-hs-dim .6s ease .5s both; }
+.gr-tile.is-active .gr-hs__grey { animation: gr-hs-in .6s ease .5s both; }   /* the photo turns greyscale as the blue comes in */
+.gr-tile.is-active .gr-hs__pen path { animation-name: gr-hs-pen; animation-timing-function: cubic-bezier(.6, 0, .2, 1); animation-fill-mode: both; }
+.gr-tile.is-active .gr-hs__logo { animation: gr-hs-in .25s ease 2.3s both; }   /* settles the last brush edges the pen paths miss */
+.gr-tile.is-active .gr-hs__tag { animation: gr-hs-tag .6s cubic-bezier(.2, .7, .2, 1) 2.35s both; }
+.gr-hs.gr-reset *:not(.gr-hs__zoom) { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gr-hs *, .gr-hs { animation: none !important; transition: none !important; } }
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile__media > .gr-hs { filter: grayscale(1); transition: filter var(--gr-slow) var(--gr-ease); }
+	.gr-tile:hover .gr-tile__media > .gr-hs { filter: grayscale(0); transform: none; }   /* no generic tile zoom: it snapped in with no transition (the jump); the photo's own zoom does the work */
+}
+@media (max-width: 767px) {
+	.gr-tile__media > .gr-hs { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
+	.gr-tile.is-center .gr-tile__media > .gr-hs { filter: grayscale(0); }
 }
