@@ -420,7 +420,7 @@
 		// Touch on a hybrid device: hand back to the native behaviour.
 		window.addEventListener( 'pointerdown', function ( e ) { if ( e.pointerType && e.pointerType !== 'mouse' ) { inside = false; apply( '' ); } }, { passive: true } );
 	}
-	/* ---------- Touch: tapping a slider tile grows the "Coming soon" circle at the tapped point, gone after 10s ---------- */
+	/* ---------- Touch: tapping a slider tile grows the "Get in touch to see more" circle at the tapped point, gone after 10s ---------- */
 	( function () {
 		var sl = document.querySelector( '.gr-slider' );
 		if ( ! sl || window.matchMedia( '(pointer: fine)' ).matches ) return;
@@ -445,7 +445,7 @@
 			el.className = 'gr-tap';
 			el.setAttribute( 'aria-hidden', 'true' );
 			el.style.transform = 'translate3d(' + d.px + 'px,' + d.py + 'px,0)';
-			el.innerHTML = '<span>Coming<br>soon</span>';
+			el.innerHTML = '<span>Get in<br>touch to<br>see more</span>';
 			document.body.appendChild( el );
 			tap = el;
 			requestAnimationFrame( function () { requestAnimationFrame( function () { el.classList.add( 'is-on' ); } ); } );
