@@ -661,7 +661,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
    On hover the photo pushes in, the arcs draw, the ticks fill clockwise, the level line extends, the orange segments sweep to the slope;
    then the ring leaves, a Husqvarna-blue wash comes in and the logo draws and fills. Only the photo zooms, so the ring stays whole inside the tile. */
 .gr-hq { width: 100%; height: 100%; }
-.gr-hq__photo { transform-origin: 500px 625px; transition: transform 1.2s var(--gr-ease); }
+.gr-hq__photo, .gr-hq__tilt { transform-origin: 500px 625px; transition: transform 1.2s var(--gr-ease); }
 .gr-hq__arc, .gr-hq__wipe { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .gr-hq__lineL, .gr-hq__lineR { transform-box: fill-box; }
 .gr-hq__lineL { transform-origin: 100% 50%; }
@@ -669,6 +669,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-hq__wash { opacity: 0; }
 .gr-hq__logo path { opacity: 0; }
 .gr-hq__logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+@keyframes gr-hq-tilt { 0% { transform: none; } 25% { transform: rotate(-5deg) scale(1.11); } 100% { transform: none; } }
 @keyframes gr-hq-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes gr-hq-grow { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes gr-hq-out { from { opacity: 1; } to { opacity: 0; } }
@@ -676,6 +677,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 @keyframes gr-hq-stroke { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
 @keyframes gr-hq-fill { from { opacity: 0; } to { opacity: 1; } }
 .gr-tile.is-active .gr-hq__photo { transform: scale(1.1); transition: transform 3.4s cubic-bezier(.3, .2, .2, 1); }
+.gr-tile.is-active .gr-hq__tilt { animation: gr-hq-tilt 3.2s cubic-bezier(.45, 0, .25, 1) both; }   /* the photo tilts about 5 degrees at the start, then turns back to its resting angle (scaled while tilted so no corner shows) */
 .gr-tile.is-active .gr-hq__arc { animation: gr-hq-draw .9s cubic-bezier(.45, 0, .25, 1) .15s both; }
 .gr-tile.is-active .gr-hq__wipe--w { animation: gr-hq-draw 1.2s cubic-bezier(.45, 0, .3, 1) .5s both; }
 .gr-tile.is-active .gr-hq__lineL, .gr-tile.is-active .gr-hq__lineR { animation: gr-hq-grow .5s cubic-bezier(.22, 1, .36, 1) 1.55s both; }
