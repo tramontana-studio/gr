@@ -354,7 +354,7 @@
 		var plus = slider ? makeCursor( 'gr-cursor--slider',
 			'<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#fff"/><g class="gr-cursor__plus"><path d="M12 22h20M22 12v20" stroke="#000" stroke-width="1.2"/></g></svg>' ) : null;
 		// Slider: white disc with "Interested? Get in touch" (tiles no longer open their case).
-		var soon = slider ? makeCursor( 'gr-cursor--soon', '<span>Interested?<br>Get in<br>touch</span>' ) : null;
+		var soon = slider ? makeCursor( 'gr-cursor--soon', '<span>Interested?<br>Get in touch<br>to know more.</span>' ) : null;
 		// Default: 14px white dot, difference blend; grows on links and buttons.
 		var dot = makeCursor( 'gr-cursor--dot', '<span></span>' );
 		root.classList.add( 'gr-cursors' );   // CSS drops the accordion's own +/- icon on desktop when this is set
