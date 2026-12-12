@@ -930,15 +930,20 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 /* Slide click: a light grey circle grows over the image from the click point and the case intro fades in (motion.js) */
 .gr-tile__media { position: relative; }
 .gr-tile__intro {
-	position: absolute; inset: 0; z-index: 5; background: var(--gr-intro-bg, #f4f4f4); color: var(--gr-intro-fg, #000);
-	padding: var(--gr-gutter); box-sizing: border-box; overflow: hidden;
+	position: absolute; inset: 0; z-index: 5; color: var(--gr-intro-fg, #000);
+	padding: var(--gr-gutter); box-sizing: border-box; overflow: hidden; isolation: isolate;
 	display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-m, 1.5em);
 }
 .gr-tile__intro p {
 	margin: 0; font-family: var(--wp--preset--font-family--sans); font-size: calc(var(--t-body) * .9); line-height: var(--lh-text);
-	opacity: 0; transform: translateY(.4em); transition: opacity .2s var(--gr-ease), transform .2s var(--gr-ease);
+	opacity: 0; transition: opacity .2s var(--gr-ease);
 }
-.gr-tile__intro.is-on p { opacity: 1; transform: none; transition-duration: .6s; }
+.gr-tile__intro.is-on p { opacity: 1; transition-duration: .6s; }
+/* The colour disc: scaled from 0 to 1 by motion.js; stays on its own layer so nothing re-renders when it lands */
+.gr-tile__disc {
+	position: absolute; z-index: -1; border-radius: 50%; background: var(--gr-intro-bg, #f4f4f4);
+	transform: scale(0); will-change: transform; pointer-events: none;
+}
 /* Project facts (client, year, agency, type) at the foot of the slide, mono like the case page's facts strip */
 .gr-tile__intro dl {
 	display: grid; grid-template-columns: max-content 1fr; column-gap: 1.5em; row-gap: .15em; margin: 0;
@@ -946,7 +951,6 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	opacity: 0; transition: opacity .2s var(--gr-ease);
 }
 .gr-tile__intro dd { margin: 0; }
-.gr-tile__intro { transform: translateZ(0); }   /* own layer, always above the slide's video and animations */
 .gr-tile.is-covered .gr-tile__media > :not(.gr-tile__intro) { visibility: hidden; }   /* nothing keeps painting under the open intro */
 .gr-tile__intro dl { margin-bottom: -.45em; }   /* drops the line's half-leading and descender room, so the last baseline sits the side margin from the bottom */
 .gr-tile__intro.is-on dl { opacity: 1; transition-duration: .6s; transition-delay: .15s; }

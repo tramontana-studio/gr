@@ -570,6 +570,9 @@
 		function fire() { document.dispatchEvent( new CustomEvent( 'gr:tile' ) ); }
 		function circle( r, x, y ) { return 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'; }
 		function radius( w, h, x, y ) { return Math.ceil( Math.hypot( Math.max( x, w - x ), Math.max( y, h - y ) ) ) + 2; }
+		/* The colour is a disc that scales up from the click point (transform only, on its own layer the whole time), clipped
+		   by the tile. Nothing swaps or re-rasterises when it lands: the earlier clip-path circle switched layers at the end,
+		   which made the slide flicker now and then. */
 		function close( tile ) {
 			var o = tile.__grIntro;
 			if ( ! o ) return;
@@ -577,9 +580,10 @@
 			tile.classList.remove( 'is-open', 'is-covered' );
 			if ( open === tile ) open = null;
 			fire();
+			if ( o.an ) o.an.cancel();
 			if ( ! animate ) { o.el.remove(); return; }
 			o.el.classList.remove( 'is-on' );
-			var an = o.el.animate( [ { clipPath: circle( o.r, o.x, o.y ) }, { clipPath: circle( 0, o.x, o.y ) } ], { duration: GROW, easing: EASE, delay: 120, fill: 'both' } );
+			var an = o.disc.animate( [ { transform: 'scale(1)' }, { transform: 'scale(0)' } ], { duration: GROW, easing: EASE, delay: 120, fill: 'both' } );
 			an.onfinish = function () { o.el.remove(); };
 		}
 		function show( tile, cx, cy ) {
@@ -589,10 +593,13 @@
 			var b = media.getBoundingClientRect();
 			var x = cx == null ? b.width / 2 : Math.min( Math.max( cx - b.left, 0 ), b.width );
 			var y = cy == null ? b.height / 2 : Math.min( Math.max( cy - b.top, 0 ), b.height );
+			var r = radius( b.width, b.height, x, y );
 			var el = document.createElement( 'div' );
 			el.className = 'gr-tile__intro';
-			el.innerHTML = '<p></p>';
-			el.firstChild.textContent = title.getAttribute( 'data-intro' );
+			el.innerHTML = '<span class="gr-tile__disc" aria-hidden="true"></span><p></p>';
+			var disc = el.firstChild;
+			disc.style.cssText = 'left:' + ( x - r ) + 'px;top:' + ( y - r ) + 'px;width:' + ( 2 * r ) + 'px;height:' + ( 2 * r ) + 'px';
+			el.querySelector( 'p' ).textContent = title.getAttribute( 'data-intro' );
 			var facts = []; try { facts = JSON.parse( title.getAttribute( 'data-facts' ) || '[]' ); } catch ( err ) {}
 			if ( facts.length ) {
 				var dl = document.createElement( 'dl' );
@@ -604,20 +611,17 @@
 				el.appendChild( dl );
 			}
 			media.appendChild( el );
-			var o = { el: el, x: x, y: y, r: radius( b.width, b.height, x, y ) };
+			var o = { el: el, disc: disc, an: null };
 			tile.__grIntro = o;
 			tile.classList.add( 'is-open' );
 			open = tile;
 			fire();
-			if ( ! animate ) { el.classList.add( 'is-on' ); return; }
-			var an = el.animate( [ { clipPath: circle( 0, x, y ) }, { clipPath: circle( o.r, x, y ) } ], { duration: GROW, easing: EASE, fill: 'forwards' } );
-			an.onfinish = function () {
+			if ( ! animate ) { tile.classList.add( 'is-covered' ); el.classList.add( 'is-on' ); return; }
+			o.an = disc.animate( [ { transform: 'scale(0)' }, { transform: 'scale(1)' } ], { duration: GROW, easing: EASE, fill: 'both' } );
+			o.an.onfinish = function () {
 				if ( tile.__grIntro !== o ) return;
-				// Settle: no clip left running, and the slide's own picture, animation or video is hidden under the colour
-				// (a video or animation still painting below made the slide flicker now and then).
-				el.style.clipPath = 'none';
-				an.cancel();
-				tile.classList.add( 'is-covered' );
+				o.an = null;
+				tile.classList.add( 'is-covered' );   // the slide's own picture, animation or video stops painting under the colour
 				el.classList.add( 'is-on' );
 			};
 		}
