@@ -431,12 +431,12 @@
 			var o = tile.__grIntro;
 			if ( ! o ) return;
 			tile.__grIntro = null;
-			tile.classList.remove( 'is-open' );
+			tile.classList.remove( 'is-open', 'is-covered' );
 			if ( open === tile ) open = null;
 			fire();
 			if ( ! animate ) { o.el.remove(); return; }
 			o.el.classList.remove( 'is-on' );
-			var an = o.el.animate( [ { clipPath: circle( o.r, o.x, o.y ) }, { clipPath: circle( 0, o.x, o.y ) } ], { duration: GROW, easing: EASE, delay: 120, fill: 'forwards' } );
+			var an = o.el.animate( [ { clipPath: circle( o.r, o.x, o.y ) }, { clipPath: circle( 0, o.x, o.y ) } ], { duration: GROW, easing: EASE, delay: 120, fill: 'both' } );
 			an.onfinish = function () { o.el.remove(); };
 		}
 		function show( tile, cx, cy ) {
@@ -467,8 +467,16 @@
 			open = tile;
 			fire();
 			if ( ! animate ) { el.classList.add( 'is-on' ); return; }
-			el.animate( [ { clipPath: circle( 0, x, y ) }, { clipPath: circle( o.r, x, y ) } ], { duration: GROW, easing: EASE, fill: 'forwards' } )
-				.onfinish = function () { if ( tile.__grIntro === o ) el.classList.add( 'is-on' ); };
+			var an = el.animate( [ { clipPath: circle( 0, x, y ) }, { clipPath: circle( o.r, x, y ) } ], { duration: GROW, easing: EASE, fill: 'forwards' } );
+			an.onfinish = function () {
+				if ( tile.__grIntro !== o ) return;
+				// Settle: no clip left running, and the slide's own picture, animation or video is hidden under the colour
+				// (a video or animation still painting below made the slide flicker now and then).
+				el.style.clipPath = 'none';
+				an.cancel();
+				tile.classList.add( 'is-covered' );
+				el.classList.add( 'is-on' );
+			};
 		}
 		sl.addEventListener( 'click', function ( e ) {
 			var tile = e.target.closest( '.gr-tile' );
