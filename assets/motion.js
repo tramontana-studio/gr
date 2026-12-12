@@ -4,6 +4,12 @@
 	root.classList.add( 'gr-js' );
 	var reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
+	/* Header logo and Contact: fade up and un-blur like the words, once the page has faded in (gr:ready) (user, 2026-12-12).
+	   Done here and not with the body fade, because the header's blend mode only shows properly once the body is opaque. */
+	function headerIn() { root.classList.add( 'gr-header-in' ); }
+	if ( window.__grReady ) headerIn(); else window.addEventListener( 'gr:ready', headerIn );
+	setTimeout( headerIn, 4000 );   // safety
+
 	/* ---------- Smooth (inertial) wheel scrolling ---------- */
 	var scroller = { to: function ( y ) { window.scrollTo( { top: y, behavior: reduce ? 'auto' : 'smooth' } ); } };
 	var finePointer = window.matchMedia( '(pointer: fine)' ).matches;
@@ -79,6 +85,143 @@
 		scroller.to( el.getBoundingClientRect().top + window.scrollY );
 		history.replaceState( null, '', a.getAttribute( 'href' ) );
 	} );
+
+	/* ---------- Homepage snap: intro -> Selected works -> What I can help you with (user, 2026-12-12) ----------
+	   Three stations: the top (intro), the works slider centred in the viewport, and the services accordion
+	   centred too (each lines up under the header instead when it is taller than the screen). Between the top and the accordion a scroll gesture (wheel, trackpad, swipe,
+	   arrow/space/page keys) glides to the next station in its direction; below the accordion scrolling is free,
+	   and scrolling up past it snaps back to the slider. The intro fades out as the page moves to the slider.
+	   Sideways gestures are left to the slider. */
+	( function () {
+		var intro = document.querySelector( '.gr-intro' );
+		var works = intro && document.querySelector( '.gr-intro + .gr-works' );
+		var servicesSec = works && document.querySelector( '.gr-works + .gr-services' );   // the accordion section
+		var services = servicesSec && ( servicesSec.querySelector( '.gr-section-label' ) || servicesSec );
+		if ( ! services ) return;
+		var header = document.querySelector( '.gr-header' );
+		var phone = window.matchMedia( '(max-width: 767px)' );
+		var EPS = 12, DURATION = 800, QUIET = 180;   // EPS: px from a station that still counts as on it (the glide eases in the last few px)
+		var yWorks = 0, yServ = 0;
+		// Layout positions (offsetTop), so the scroll-reveal transforms on the labels and tiles don't shift the stations.
+		function pageTop( el ) { var t = 0; for ( ; el; el = el.offsetParent ) t += el.offsetTop; return t; }
+		function measure() {
+			var vh = window.innerHeight, top = header ? header.offsetHeight : 0;
+			var wt = pageTop( works ), wh = works.offsetHeight;
+			// Centred in the viewport; when the block is taller than the room under the header, line it up under the header.
+			yWorks = wh <= vh - 2 * top ? wt + wh / 2 - vh / 2 : wt - top;
+			yWorks = Math.max( 0, Math.round( yWorks ) );
+			// The accordion block (label to last item) is centred the same way (user, 2026-12-12).
+			var st = pageTop( services ), sh = pageTop( servicesSec ) + servicesSec.offsetHeight - st;
+			// Phones (up to 767px): the accordion lines up under the header instead (user, 2026-12-12).
+			yServ = sh <= vh - 2 * top && ! phone.matches ? st + sh / 2 - vh / 2 : st - top;
+			yServ = Math.max( yWorks + 1, Math.round( yServ ) );
+		}
+		function stations() {
+			measure();
+			var s = yWorks > EPS ? [ 0, yWorks ] : [ 0 ];
+			if ( ! servicesSec.querySelector( 'details[open]' ) ) s.push( yServ );   // an open accordion item: no snap to the accordion, free scrolling below the slider (user, 2026-12-12)
+			return s;
+		}
+		// Where a gesture in direction dir (1 down, -1 up) should go from here, or null for free scrolling.
+		function targetFor( dir ) {
+			var s = stations(), y = window.scrollY, last = s[ s.length - 1 ], i;
+			if ( dir > 0 ) {
+				if ( y >= last - EPS ) return null;   // at or below the accordion: free
+				for ( i = 0; i < s.length; i++ ) if ( s[ i ] > y + EPS ) return s[ i ];
+			} else {
+				if ( y > last + EPS || y <= EPS ) return null;   // below the accordion, or already at the top
+				for ( i = s.length - 1; i >= 0; i-- ) if ( s[ i ] < y - EPS ) return s[ i ];
+			}
+			return null;
+		}
+
+		var gliding = false, goal = 0, t0 = 0, lastEvt = 0, lastMag = 0, held = false;
+		function done() { return Math.abs( window.scrollY - goal ) < 6 || performance.now() - t0 > DURATION + 200; }
+		function watch() { if ( gliding && done() ) gliding = false; if ( gliding ) requestAnimationFrame( watch ); }
+		function glide( y ) {
+			goal = y; t0 = performance.now(); gliding = held = true;
+			if ( root.classList.contains( 'gr-smooth' ) || reduce ) {
+				scroller.to( y );   // desktop: the inertial scroller's eased glide (about 0.8 s); reduced motion: a jump
+				requestAnimationFrame( watch );
+			} else {
+				// Touch: a time-based ease-in-out, independent of the browser's own smooth scrolling.
+				var from = window.scrollY;
+				root.style.scrollBehavior = 'auto';
+				( function step( now ) {
+					var p = Math.min( 1, ( now - t0 ) / DURATION ), e = p < .5 ? 4 * p * p * p : 1 - Math.pow( -2 * p + 2, 3 ) / 2;
+					window.scrollTo( 0, from + ( goal - from ) * e );
+					if ( p < 1 ) requestAnimationFrame( step ); else { root.style.scrollBehavior = ''; gliding = false; }
+				} )( t0 );
+			}
+		}
+		// Glides swallow the rest of the gesture (trackpad inertia, held keys) until it stops or a new one starts.
+		function busy( mag ) {
+			var now = performance.now(), quiet = now - lastEvt > QUIET, fresh = mag > lastMag * 1.6 && mag > 12;
+			lastEvt = now; lastMag = mag;
+			if ( gliding ) return true;
+			if ( held && ! quiet && ! fresh ) return true;
+			held = false;
+			return false;
+		}
+
+		window.addEventListener( 'wheel', function ( e ) {
+			if ( e.ctrlKey || Math.abs( e.deltaX ) > Math.abs( e.deltaY ) || ! e.deltaY ) return;
+			if ( busy( Math.abs( e.deltaY ) ) ) { e.preventDefault(); return; }
+			var y = targetFor( e.deltaY > 0 ? 1 : -1 );
+			if ( y === null ) return;
+			e.preventDefault();   // the inertial scroller skips prevented events
+			glide( y );
+		}, { passive: false, capture: true } );
+
+		window.addEventListener( 'keydown', function ( e ) {
+			if ( e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ) return;
+			var t = e.target;
+			if ( t && ( t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test( t.tagName ) ) && e.key === ' ' ) return;
+			if ( t && ( t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test( t.tagName ) ) ) return;
+			var dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[ e.key ];
+			if ( ! dir ) return;
+			if ( gliding ) { e.preventDefault(); return; }
+			var y = targetFor( dir );
+			if ( y === null ) return;
+			e.preventDefault();
+			glide( y );
+		} );
+
+		// Touch: the axis and direction are read from the first move; a vertical move in the snap zone
+		// takes over the whole gesture (no native scroll), a sideways one stays with the slider.
+		var tx = 0, ty = 0, mode = '';
+		window.addEventListener( 'touchstart', function ( e ) {
+			mode = e.touches.length > 1 ? 'free' : gliding ? 'snap' : '';
+			tx = e.touches[ 0 ].clientX; ty = e.touches[ 0 ].clientY;
+		}, { passive: true } );
+		window.addEventListener( 'touchmove', function ( e ) {
+			if ( mode === 'free' ) return;
+			if ( mode === 'snap' ) { if ( e.cancelable ) e.preventDefault(); return; }
+			if ( e.touches.length > 1 ) { mode = 'free'; return; }
+			var dx = e.touches[ 0 ].clientX - tx, dy = e.touches[ 0 ].clientY - ty;
+			if ( ! dx && ! dy ) return;
+			if ( Math.abs( dx ) > Math.abs( dy ) ) { mode = 'free'; return; }
+			var y = targetFor( dy < 0 ? 1 : -1 );   // finger up = page down
+			if ( y === null || ! e.cancelable ) { mode = 'free'; return; }
+			mode = 'snap';
+			e.preventDefault();
+			glide( y );
+		}, { passive: false } );
+
+		// The intro fades out on the way to the slider (and back in on the way up).
+		var fadeRaf = 0;
+		function fade() {
+			fadeRaf = 0;
+			var o = yWorks > EPS ? Math.max( 0, Math.min( 1, 1 - window.scrollY / ( yWorks * 0.85 ) ) ) : 1;
+			intro.style.opacity = o < 1 ? o.toFixed( 3 ) : '';
+			intro.style.visibility = o <= 0 ? 'hidden' : '';
+		}
+		function queueFade() { if ( ! fadeRaf ) fadeRaf = requestAnimationFrame( fade ); }
+		window.addEventListener( 'scroll', queueFade, { passive: true } );
+		window.addEventListener( 'resize', function () { measure(); queueFade(); } );
+		window.addEventListener( 'load', function () { measure(); queueFade(); } );
+		measure(); fade();
+	} )();
 
 	/* ---------- Accordion: animate height open and closed ---------- */
 	var OPEN = { duration: reduce ? 0 : 850, easing: 'cubic-bezier(.45, 0, .15, 1)' };   // soft start, long soft landing

@@ -296,7 +296,7 @@
 				return { forward: function () {}, reset: function () {} };
 			}
 
-			slider.querySelectorAll( '.gr-hb, .gr-bb, .gr-dm, .gr-hq, .gr-fs, .gr-47, .gr-bh, .gr-hs' ).forEach( function ( svg ) {
+			slider.querySelectorAll( '.gr-hb, .gr-bb, .gr-dm, .gr-hq, .gr-fs, .gr-47, .gr-bh, .gr-hs, .gr-up, .gr-ob' ).forEach( function ( svg ) {
 				var tile = svg.closest( '.gr-tile' ), anims = [], active = false, extra = svg.classList.contains( 'gr-bb' ) ? morph( svg ) : svg.classList.contains( 'gr-fs' ) ? clip( svg ) : svg.classList.contains( 'gr-bh' ) ? screen( svg ) : null, OUT = 300, IN = 400;
 				function want() { return tile.classList.contains( 'is-live' ) || ( tile.matches( ':hover' ) && fine.matches ); }
 				function cancel() { anims.forEach( function ( a ) { a.onfinish = null; a.cancel(); } ); anims = []; svg.style.removeProperty( 'filter' ); svg.querySelectorAll( '.gr-bb__photo, .gr-hb__photo' ).forEach( function ( p ) { p.style.removeProperty( 'transition' ); } ); }
