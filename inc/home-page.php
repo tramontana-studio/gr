@@ -162,5 +162,46 @@ add_filter( 'render_block_core/paragraph', function ( $html, $block ) {
 	if ( false === strpos( ' ' . ( $block['attrs']['className'] ?? '' ) . ' ', ' gr-tile__title ' ) ) {
 		return $html;
 	}
-	return preg_replace( '#<a\b[^>]*>(.*?)</a>#s', '$1', $html );
+	// Click on a slide: its case intro shows on a light grey circle (motion.js). The text is read from the case page itself.
+	if ( preg_match( '#<a\b[^>]*href="([^"]+)"#', $html, $m ) ) {
+		$case = gr_tile_case_intro( $m[1] );
+		if ( '' !== $case['text'] ) {
+			$attr = ' data-intro="' . esc_attr( $case['text'] ) . '"';
+			if ( $case['facts'] ) {
+				$attr .= ' data-facts="' . esc_attr( wp_json_encode( $case['facts'] ) ) . '"';
+			}
+			$html = preg_replace( '#^(\s*<p\b)#', '$1' . $attr, $html, 1 );
+		}
+	}
+	return preg_replace( '#<a\b[^>]*>(.*?)</a>#s', '<span class="gr-tile__name">$1</span>', $html );   // the span keeps the hover underline
 }, 10, 2 );
+
+/** The intro paragraph (plain text) and the facts (label/value pairs) of the case page a slide links to. */
+function gr_tile_case_intro( $href ) {
+	$out  = array( 'text' => '', 'facts' => array() );
+	$path = trim( (string) wp_parse_url( $href, PHP_URL_PATH ), '/' );
+	$home = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+	if ( '' !== $home && 0 === strpos( $path, $home . '/' ) ) {
+		$path = substr( $path, strlen( $home ) + 1 );
+	}
+	$page = $path ? get_page_by_path( $path ) : null;
+	if ( ! $page ) {
+		return $out;
+	}
+	$plain = function ( $html ) {
+		return trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ) );
+	};
+	if ( preg_match( '#<p\b[^>]*class="[^"]*\bgr-m-intro__text\b[^"]*"[^>]*>(.*?)</p>#s', $page->post_content, $m ) ) {
+		$out['text'] = $plain( $m[1] );
+	}
+	if ( preg_match_all( '#<p\b[^>]*class="[^"]*\bgr-m-fact__label\b[^"]*"[^>]*>(.*?)</p>\s*(?:<!--[^>]*-->\s*)*<p\b[^>]*class="[^"]*\bgr-m-fact__value\b[^"]*"[^>]*>(.*?)</p>#s', $page->post_content, $f, PREG_SET_ORDER ) ) {
+		foreach ( $f as $pair ) {
+			$label = $plain( $pair[1] );
+			$value = $plain( $pair[2] );
+			if ( '' !== $label && '' !== $value ) {
+				$out['facts'][] = array( $label, $value );
+			}
+		}
+	}
+	return $out;
+}

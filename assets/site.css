@@ -154,13 +154,13 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-tile:hover .gr-tile__media { background: #d6d6d6; }
 .gr-tile__title { margin-top: var(--space-s) !important; font-size: var(--t-body); font-weight: 500; line-height: var(--lh-text); }
 /* Tile titles: the underline draws in on hover, like the footer links (user, 2026-12-09) */
-.gr-tile__title a {
+.gr-tile__title a, .gr-tile__name {
 	text-decoration: none;
 	background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 .06em;
 	transition: background-size var(--gr-fast, .35s) var(--gr-ease, ease);
 	padding-bottom: .04em;
 }
-.gr-tile:hover .gr-tile__title a, .gr-tile__title a:focus-visible { background-size: 100% .06em; text-decoration: none; }
+.gr-tile:hover .gr-tile__title a, .gr-tile__title a:focus-visible, .gr-tile:hover .gr-tile__name { background-size: 100% .06em; text-decoration: none; }
 
 /* Services accordion */
 .gr-services .gr-section-label { margin-bottom: var(--space-24); }
@@ -869,3 +869,32 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	.gr-tile__media > .gr-hs { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
 	.gr-tile.is-center .gr-tile__media > .gr-hs { filter: grayscale(0); }
 }
+
+/* Slide click: a light grey circle grows over the image from the click point and the case intro fades in (motion.js) */
+.gr-tile__media { position: relative; }
+.gr-tile__intro {
+	position: absolute; inset: 0; z-index: 5; background: #f4f4f4; color: #000;
+	padding: var(--gr-gutter); box-sizing: border-box; overflow: hidden;
+	display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-m, 1.5em);
+}
+.gr-tile__intro p {
+	margin: 0; font-family: var(--wp--preset--font-family--serif, "STIX Two Text", serif); font-size: var(--t-body); line-height: var(--lh-text);
+	opacity: 0; transform: translateY(.4em); transition: opacity .2s var(--gr-ease), transform .2s var(--gr-ease);
+}
+.gr-tile__intro.is-on p { opacity: 1; transform: none; transition-duration: .6s; }
+/* Project facts (client, year, agency, type) at the foot of the slide, mono like the case page's facts strip */
+.gr-tile__intro dl {
+	display: grid; grid-template-columns: max-content 1fr; column-gap: 1.5em; row-gap: .15em; margin: 0;
+	font: 500 var(--t-small)/var(--lh-text) var(--wp--preset--font-family--mono); text-transform: uppercase;
+	opacity: 0; transition: opacity .2s var(--gr-ease);
+}
+.gr-tile__intro dd { margin: 0; }
+.gr-tile__intro.is-on dl { opacity: 1; transition-duration: .6s; transition-delay: .15s; }
+@media (max-width: 767px) {   /* the longest intros and their facts still fit the narrow phone slides */
+	.gr-tile__intro { padding: 14px; gap: 12px; }
+	.gr-tile__intro p { font-size: calc(var(--t-body) * .7); line-height: 1.35; }
+	.gr-tile__intro dl { font-size: calc(var(--t-small) * .85); column-gap: 1em; row-gap: 0; }
+}
+
+/* No keyboard focus outline anywhere on the site (overrides the browser ring and the slider/accordion rings above) */
+*:focus, *:focus-visible { outline: none !important; }

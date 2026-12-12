@@ -353,8 +353,6 @@
 		// Slider: filled white disc, difference blend; the plus is drawn black so it is "cut out" (44px like the arrow buttons).
 		var plus = slider ? makeCursor( 'gr-cursor--slider',
 			'<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#fff"/><g class="gr-cursor__plus"><path d="M12 22h20M22 12v20" stroke="#000" stroke-width="1.2"/></g></svg>' ) : null;
-		// Slider: white disc with "Get in touch to see more" (tiles no longer open their case).
-		var soon = slider ? makeCursor( 'gr-cursor--soon', '<span>Get in<br>touch to<br>see more</span>' ) : null;
 		// Default: 14px white dot, difference blend; grows on links and buttons.
 		var dot = makeCursor( 'gr-cursor--dot', '<span></span>' );
 		root.classList.add( 'gr-cursors' );   // CSS drops the accordion's own +/- icon on desktop when this is set
@@ -366,7 +364,7 @@
 			var t = document.elementFromPoint( mx, my );   // cursors have pointer-events: none, so this is the page element
 			if ( ! t ) return 'dot';
 			if ( panel && panel.contains( t ) ) return 'badge';
-			if ( slider && slider.contains( t ) && ! t.closest( 'button' ) ) return 'soon';   // over the slider tiles: the "Coming soon" circle
+			if ( slider && t.closest( '.gr-slider .gr-tile' ) ) return 'plus';   // over a slide: + (x once its intro is open)
 			if ( t.closest( '.gr-acc summary' ) ) return 'plus';
 			var acc = t.closest( 'details.gr-acc' );
 			if ( acc && acc.open && ! acc.classList.contains( 'is-closing' ) && ! t.closest( 'a, button' ) ) return 'plus';   // the whole open item closes on click
@@ -375,15 +373,14 @@
 		// Over an open accordion title the plus turns into an x.
 		function minus() {
 			var t = inside && document.elementFromPoint( mx, my );
-			var d = t && t.closest( 'details.gr-acc' );
-			if ( plus ) plus.classList.toggle( 'is-minus', !! ( d && d.open && ! d.classList.contains( 'is-closing' ) ) );
+			var d = t && t.closest( 'details.gr-acc' ), tile = t && t.closest( '.gr-slider .gr-tile' );
+			if ( plus ) plus.classList.toggle( 'is-minus', !! ( d && d.open && ! d.classList.contains( 'is-closing' ) ) || !! ( tile && tile.classList.contains( 'is-open' ) ) );
 		}
 		function apply( next ) {
 			minus();
 			if ( next === mode ) return;
 			if ( badge ) badge.classList.toggle( 'is-on', next === 'badge' );
 			if ( plus ) plus.classList.toggle( 'is-on', next === 'plus' );
-			if ( soon ) soon.classList.toggle( 'is-on', next === 'soon' );
 			dot.classList.toggle( 'is-on', next === 'dot' || next === 'link' );
 			dot.classList.toggle( 'is-link', next === 'link' );
 			root.classList.toggle( 'gr-has-cursor', !! next );   // native cursor hidden only while ours shows
@@ -397,7 +394,6 @@
 			dot.style.transform = tr;
 			if ( badge ) badge.style.transform = tr;
 			if ( plus ) plus.style.transform = tr;
-			if ( soon ) soon.style.transform = tr;
 			var sy = window.scrollY;
 			if ( sy !== lastY ) { settle = now; apply( pick() ); }   // the page moved under a still pointer
 			if ( spin ) { rot += ( sy - lastY ) * 0.35; spin.style.transform = 'rotate(' + rot.toFixed( 1 ) + 'deg)'; }
@@ -416,42 +412,77 @@
 		window.addEventListener( 'scroll', function () { if ( inside ) { settle = performance.now(); wake(); } }, { passive: true } );
 		document.addEventListener( 'mouseout', function ( e ) { if ( ! e.relatedTarget ) { inside = false; apply( '' ); } } );   // left the window
 		window.addEventListener( 'blur', function () { inside = false; apply( '' ); } );
+		document.addEventListener( 'gr:tile', function () { apply( pick() ); minus(); } );   // a slide opened or closed under the pointer
 		document.addEventListener( 'click', function ( e ) { if ( e.target.closest && e.target.closest( 'details.gr-acc' ) ) { setTimeout( minus, 0 ); setTimeout( function () { apply( pick() ); }, 950 ); } } );   // the layout shifts under a still pointer while it opens or closes
 		// Touch on a hybrid device: hand back to the native behaviour.
 		window.addEventListener( 'pointerdown', function ( e ) { if ( e.pointerType && e.pointerType !== 'mouse' ) { inside = false; apply( '' ); } }, { passive: true } );
 	}
-	/* ---------- Touch: tapping a slider tile grows the "Get in touch to see more" circle at the tapped point, gone after 10s ---------- */
+	/* ---------- Slides: a click (or tap) grows a light grey circle over the image, from the click point, and the
+	   case intro fades in on it. Click again to close; moving the slide out of view closes it too. One open at a time. ---------- */
 	( function () {
 		var sl = document.querySelector( '.gr-slider' );
-		if ( ! sl || window.matchMedia( '(pointer: fine)' ).matches ) return;
-		var down = null, tap = null, t1 = 0, t2 = 0;
-		function hide() {
-			if ( ! tap ) return;
-			var el = tap; tap = null;
-			clearTimeout( t1 ); clearTimeout( t2 );
-			el.classList.remove( 'is-on' );
-			setTimeout( function () { el.remove(); }, 450 );
+		if ( ! sl ) return;
+		var GROW = 550, EASE = 'cubic-bezier(.45, 0, .15, 1)', open = null;
+		var animate = !! Element.prototype.animate && ! reduce;
+		function fire() { document.dispatchEvent( new CustomEvent( 'gr:tile' ) ); }
+		function circle( r, x, y ) { return 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'; }
+		function radius( w, h, x, y ) { return Math.ceil( Math.hypot( Math.max( x, w - x ), Math.max( y, h - y ) ) ) + 2; }
+		function close( tile ) {
+			var o = tile.__grIntro;
+			if ( ! o ) return;
+			tile.__grIntro = null;
+			tile.classList.remove( 'is-open' );
+			if ( open === tile ) open = null;
+			fire();
+			if ( ! animate ) { o.el.remove(); return; }
+			o.el.classList.remove( 'is-on' );
+			var an = o.el.animate( [ { clipPath: circle( o.r, o.x, o.y ) }, { clipPath: circle( 0, o.x, o.y ) } ], { duration: GROW, easing: EASE, delay: 120, fill: 'forwards' } );
+			an.onfinish = function () { o.el.remove(); };
 		}
-		sl.addEventListener( 'pointerdown', function ( e ) {
-			down = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, t: performance.now(), px: e.pageX, py: e.pageY, target: e.target };
-		}, { passive: true } );
-		sl.addEventListener( 'pointerup', function ( e ) {
-			var d = down; down = null;
-			if ( ! d || e.pointerType === 'mouse' ) return;
-			if ( Math.hypot( e.clientX - d.x, e.clientY - d.y ) > 10 || performance.now() - d.t > 600 ) return;   // a swipe or a long press is not a tap
-			if ( d.target.closest && d.target.closest( 'a, button' ) ) return;
-			hide();
+		function show( tile, cx, cy ) {
+			var media = tile.querySelector( '.gr-tile__media' ), title = tile.querySelector( '[data-intro]' );
+			if ( ! media || ! title ) return;
+			if ( open ) close( open );
+			var b = media.getBoundingClientRect();
+			var x = cx == null ? b.width / 2 : Math.min( Math.max( cx - b.left, 0 ), b.width );
+			var y = cy == null ? b.height / 2 : Math.min( Math.max( cy - b.top, 0 ), b.height );
 			var el = document.createElement( 'div' );
-			el.className = 'gr-tap';
-			el.setAttribute( 'aria-hidden', 'true' );
-			el.style.transform = 'translate3d(' + d.px + 'px,' + d.py + 'px,0)';
-			el.innerHTML = '<span>Get in<br>touch to<br>see more</span>';
-			document.body.appendChild( el );
-			tap = el;
-			requestAnimationFrame( function () { requestAnimationFrame( function () { el.classList.add( 'is-on' ); } ); } );
-			t1 = setTimeout( hide, 10000 );
+			el.className = 'gr-tile__intro';
+			el.innerHTML = '<p></p>';
+			el.firstChild.textContent = title.getAttribute( 'data-intro' );
+			var facts = []; try { facts = JSON.parse( title.getAttribute( 'data-facts' ) || '[]' ); } catch ( err ) {}
+			if ( facts.length ) {
+				var dl = document.createElement( 'dl' );
+				facts.forEach( function ( f ) {
+					var dt = document.createElement( 'dt' ), dd = document.createElement( 'dd' );
+					dt.textContent = f[ 0 ]; dd.textContent = f[ 1 ];
+					dl.appendChild( dt ); dl.appendChild( dd );
+				} );
+				el.appendChild( dl );
+			}
+			media.appendChild( el );
+			var o = { el: el, x: x, y: y, r: radius( b.width, b.height, x, y ) };
+			tile.__grIntro = o;
+			tile.classList.add( 'is-open' );
+			open = tile;
+			fire();
+			if ( ! animate ) { el.classList.add( 'is-on' ); return; }
+			el.animate( [ { clipPath: circle( 0, x, y ) }, { clipPath: circle( o.r, x, y ) } ], { duration: GROW, easing: EASE, fill: 'forwards' } )
+				.onfinish = function () { if ( tile.__grIntro === o ) el.classList.add( 'is-on' ); };
+		}
+		sl.addEventListener( 'click', function ( e ) {
+			var tile = e.target.closest( '.gr-tile' );
+			if ( ! tile || e.target.closest( 'a, button' ) ) return;
+			if ( tile.classList.contains( 'is-open' ) ) close( tile );
+			else show( tile, e.detail ? e.clientX : null, e.detail ? e.clientY : null );
+		} );
+		// Moved to another slide: the open one closes once less than half of it is still in the slider.
+		sl.addEventListener( 'scroll', function () {
+			if ( ! open ) return;
+			var s = sl.getBoundingClientRect(), r = open.getBoundingClientRect();
+			var seen = Math.min( r.right, s.right ) - Math.max( r.left, s.left );
+			if ( seen < r.width / 2 ) close( open );
 		}, { passive: true } );
-		sl.addEventListener( 'pointercancel', function () { down = null; }, { passive: true } );
 	} )();
 
 	/* ---------- Slider pointer movement ----------
