@@ -91,6 +91,8 @@ add_action( 'wp_head', function () {
 	var d = document.documentElement, done = false;
 	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 	window.__grReady = false;
+	d.classList.add( 'gr-head-wait' );   // logo and Contact hidden from the first paint; motion.js fades them in (gr-header-in)
+	setTimeout( function () { d.classList.add( 'gr-header-in' ); }, 5000 );   // safety, if motion.js never runs
 	// Next-case push (case.js): the page arrives with its title already in place, so it is shown at once:
 	// no font gate (the fonts are cached from the page before) and no wipe.
 	var pushed = null;
