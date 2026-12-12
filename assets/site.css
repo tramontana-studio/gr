@@ -873,7 +873,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 /* Slide click: a light grey circle grows over the image from the click point and the case intro fades in (motion.js) */
 .gr-tile__media { position: relative; }
 .gr-tile__intro {
-	position: absolute; inset: 0; z-index: 5; background: #f4f4f4; color: #000;
+	position: absolute; inset: 0; z-index: 5; background: var(--gr-intro-bg, #f4f4f4); color: var(--gr-intro-fg, #000);
 	padding: var(--gr-gutter); box-sizing: border-box; overflow: hidden;
 	display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-m, 1.5em);
 }
@@ -891,10 +891,20 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-tile__intro dd { margin: 0; }
 .gr-tile__intro.is-on dl { opacity: 1; transition-duration: .6s; transition-delay: .15s; }
 @media (max-width: 767px) {   /* the longest intros and their facts still fit the narrow phone slides */
-	.gr-tile__intro { padding: 14px; gap: 12px; }
-	.gr-tile__intro p { font-size: calc(var(--t-body) * .7); line-height: 1.35; }
+	.gr-tile__intro { padding: 14px; gap: 8px; }
+	.gr-tile__intro p { font-size: calc(var(--t-body) * .8); line-height: 1.3; }
 	.gr-tile__intro dl { font-size: calc(var(--t-small) * .85); column-gap: 1em; row-gap: 0; }
 }
 
 /* No keyboard focus outline anywhere on the site (overrides the browser ring and the slider/accordion rings above) */
 *:focus, *:focus-visible { outline: none !important; }
+/* Each case's circle takes the main colour of its thumbnail (user, 2026-12-12); slides without a thumbnail keep the light grey */
+.gr-img-handelsblatt      { --gr-intro-bg: #141a4e; --gr-intro-fg: #fff; }
+.gr-img-babor             { --gr-intro-bg: #f5d3c4; }
+.gr-img-rolf-benz-web     { --gr-intro-bg: #4e3a33; --gr-intro-fg: #fff; }
+.gr-img-ich-lebe-freistil { --gr-intro-bg: #67778c; --gr-intro-fg: #fff; }   /* blue-grey picked by the user */
+.gr-img-dm-online-shop    { --gr-intro-bg: #012777; --gr-intro-fg: #fff; }
+.gr-img-4711              { --gr-intro-bg: #4f2d3e; --gr-intro-fg: #fff; }
+.gr-img-brainhouse247     { --gr-intro-bg: #ec6431; }
+.gr-img-husqvarna         { --gr-intro-bg: #c9d0dc; }
+.gr-img-hautstark         { --gr-intro-bg: #ecd2c8; }
