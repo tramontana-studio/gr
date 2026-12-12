@@ -891,9 +891,9 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-tile__intro dd { margin: 0; }
 .gr-tile__intro.is-on dl { opacity: 1; transition-duration: .6s; transition-delay: .15s; }
 @media (max-width: 767px) {   /* the longest intros and their facts still fit the narrow phone slides */
-	.gr-tile__intro { padding: 14px; gap: 8px; }
-	.gr-tile__intro p { font-size: calc(var(--t-body) * .8); line-height: 1.3; }
-	.gr-tile__intro dl { font-size: calc(var(--t-small) * .85); column-gap: 1em; row-gap: 0; }
+	.gr-tile__intro { padding: 12px 14px; gap: 6px; }
+	.gr-tile__intro p { font-size: calc(var(--t-body) * .85); line-height: 1.28; }
+	.gr-tile__intro dl { font-size: calc(var(--t-small) * .72); column-gap: 1em; row-gap: 0; }
 }
 
 /* No keyboard focus outline anywhere on the site (overrides the browser ring and the slider/accordion rings above) */
