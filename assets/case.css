@@ -208,15 +208,17 @@ html.gr-pushed .gr-m-intro__title .gr-w { opacity: 1 !important; transform: none
 	/* Phone screens become a centred carousel (like the live site): one screen 3 columns wide, neighbours peek in.
 	   case.js loops it and advances it every 3 s. */
 	.gr-m-screens__row:has(> .is-style-phone) {
-		--w: calc(3 * var(--col) + 2 * var(--grid-gutter));
+		--w: calc(480px * 650 / 1362);   /* live site: phone screens are 480px tall (229px wide) at every phone width */
 		flex-wrap: nowrap; gap: var(--space-l); overflow-x: auto; overscroll-behavior-x: contain;
 		margin-inline: calc(-1 * var(--gr-gutter)); padding-inline: calc((100% - var(--w)) / 2 + var(--gr-gutter));
 		scroll-snap-type: x mandatory; scrollbar-width: none; justify-content: flex-start;
 	}
 	.gr-m-screens__row:has(> .is-style-phone)::-webkit-scrollbar { display: none; }
-	.gr-m-screens__row > .gr-ph.is-style-phone { flex: 0 0 var(--w); scroll-snap-align: center; }
-	.gr-m-mosaic > .gr-ph { grid-column: 1 / -1; }   /* phones: squares full width, stacked (like the live site) */
-	.gr-m-mosaic > .gr-ph.is-style-wide, .gr-m-mosaic > .gr-ph.is-style-landscape, .gr-m-mosaic > .gr-ph.is-style-video { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
+	.gr-m-screens__row > .gr-ph.is-style-phone { flex: 0 0 var(--w); height: 480px; aspect-ratio: auto; scroll-snap-align: center; }
+	.gr-m-mosaic > .gr-ph { grid-column: span 2; }   /* phones: squares two per row, like the live site's 12/12 grid items */
+	.gr-m-mosaic > .gr-ph.is-style-wide, .gr-m-mosaic > .gr-ph.is-style-landscape, .gr-m-mosaic > .gr-ph.is-style-video { grid-column: 1 / -1; aspect-ratio: 24 / 13; }   /* live site: full-width grid items are 24:13 */
+	.gr-m-media.is-full .wp-block-cover.gr-ph:not([class*="is-style-"]) { aspect-ratio: 1; }   /* live site: the phone hero is a square (the *_hero_m image) */
+	.gr-m-device--narrow > * { margin-inline: var(--gr-gutter); }   /* small device images (icon sets): one more gutter in on each side */
 	.gr-m-masonry { columns: 2; }
 	.gr-m-awards__row > .gr-ph { grid-column: 1 / span 3; }
 	.gr-m-awards__text { grid-column: 1 / -1; margin-top: var(--space-8); }
