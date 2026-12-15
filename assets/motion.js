@@ -223,6 +223,36 @@
 		measure(); fade();
 	} )();
 
+	/* ---------- About photo: parallax on scroll (user, 2026-12-15) ----------
+	   While the panel crosses the viewport the photo starts lower in its frame and slides up into place (faster than the page). It is
+	   held slightly zoomed in so the slide never shows an edge. Only two CSS variables change (read by `scale` and `translate` on the photo layer, so
+	   they stack with the reveal's own `transform`); nothing runs while the panel is off screen or with reduced motion. */
+	( function () {
+		var panel = document.querySelector( '.gr-about__panel' );
+		if ( ! panel || reduce ) return;
+		var DRIFT = 10;   // the photo starts 10% of the panel height lower and slides up into place; it is held at a fixed, just-enough zoom (1 + 2 x drift) so no edge shows, there is no zoom animation
+		var raf = 0, on = false;
+		function update() {
+			raf = 0;
+			var r = panel.getBoundingClientRect(), vh = window.innerHeight;
+			var span = vh + r.height;
+			var topAtEnd = r.top + window.scrollY - Math.max( 0, document.documentElement.scrollHeight - vh );   // where the panel sits once the page is scrolled to the bottom
+			var pEnd = Math.min( 1, Math.max( 0.3, ( vh - topAtEnd ) / span ) );   // the panel is near the page end, so the pass finishes there, not when it would leave the screen
+			var p = Math.max( 0, Math.min( 1, ( vh - r.top ) / span / pEnd ) );   // 0: panel just below the fold, 1: scrolled as far as it goes
+			panel.style.setProperty( '--gr-about-s', ( 1 + 2 * DRIFT / 100 ).toFixed( 4 ) );   // fixed zoom, just enough to cover the slide
+			panel.style.setProperty( '--gr-about-y', ( ( 1 - p ) * DRIFT ).toFixed( 3 ) + '%' );
+		}
+		function queue() { if ( on && ! raf ) raf = requestAnimationFrame( update ); }
+		if ( 'IntersectionObserver' in window ) {
+			new IntersectionObserver( function ( en ) { on = en[ 0 ].isIntersecting; queue(); }, { rootMargin: '10% 0px' } ).observe( panel );
+		} else {
+			on = true;
+		}
+		window.addEventListener( 'scroll', queue, { passive: true } );
+		window.addEventListener( 'resize', queue );
+		update();
+	} )();
+
 	/* ---------- Accordion: animate height open and closed ---------- */
 	var OPEN = { duration: reduce ? 0 : 850, easing: 'cubic-bezier(.45, 0, .15, 1)' };   // soft start, long soft landing
 	var CLOSE = { duration: reduce ? 0 : 650, easing: 'cubic-bezier(.45, 0, .15, 1)' };
@@ -628,6 +658,13 @@
 		sl.addEventListener( 'click', function ( e ) {
 			var tile = e.target.closest( '.gr-tile' );
 			if ( ! tile || e.target.closest( 'a, button' ) ) return;
+			if ( ! tile.querySelector( '[data-intro]' ) ) {   // intro switched off (home-page.php): the slide opens its case page
+				var link = tile.querySelector( '.gr-tile__title a[href]' );
+				if ( ! link ) return;
+				if ( e.metaKey || e.ctrlKey || e.shiftKey ) { window.open( link.href, '_blank' ); return; }
+				link.dispatchEvent( new MouseEvent( 'click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, view: window } ) );   // through the link, so the page transition grows from the click point
+				return;
+			}
 			if ( tile.classList.contains( 'is-open' ) ) close( tile );
 			else show( tile, e.detail ? e.clientX : null, e.detail ? e.clientY : null );
 		} );

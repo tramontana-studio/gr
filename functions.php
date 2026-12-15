@@ -26,6 +26,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	$ver = wp_get_theme()->get( 'Version' ) . '.' . filemtime( __DIR__ . '/assets/site.css' );
 	wp_enqueue_style( 'giampiero', get_theme_file_uri( 'assets/site.css' ), array(), $ver );
 	wp_enqueue_script( 'giampiero-motion', get_theme_file_uri( 'assets/motion.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/motion.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_enqueue_script( 'giampiero-scramble', get_theme_file_uri( 'assets/scramble.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/scramble.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'giampiero', get_theme_file_uri( 'assets/site.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/site.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'giampiero-transition', get_theme_file_uri( 'assets/transition.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/transition.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	// Case study modules: styles on every page (the modules can be used anywhere), reveals script too.

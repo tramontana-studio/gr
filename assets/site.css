@@ -153,6 +153,8 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-tile { flex: 0 0 calc(var(--tile-span) * (100cqw - (var(--grid-cols) - 1) * var(--grid-gutter)) / var(--grid-cols) + (var(--tile-span) - 1) * var(--grid-gutter)); scroll-snap-align: start; }
 .gr-tile__media { aspect-ratio: 4 / 5; background: var(--gr-grey); transition: background .3s; }
 .gr-tile:hover .gr-tile__media { background: #d6d6d6; }
+.gr-tile { cursor: pointer; }   /* the whole slide opens its case page (user, 2026-12-15) */
+.gr-slider.is-dragging .gr-tile { cursor: grabbing; }
 .gr-tile__title { margin-top: var(--space-s) !important; font-size: var(--t-body); font-weight: 500; line-height: var(--lh-text); }
 /* Tile titles: the underline draws in on hover, like the footer links (user, 2026-12-09) */
 .gr-tile__title a, .gr-tile__name {
@@ -357,8 +359,11 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	transition-delay: var(--gr-delay, 0s);
 }
 
+/* Mono texts (section labels, Contact pill) only fade in: no slide, no blur, since the scramble does the entrance (user, 2026-12-15) */
+.gr-js .gr-section-label[data-reveal] { transform: none; filter: none; }
 /* Header logo and Contact pill: fade up and un-blur once the page is in (motion.js adds .gr-header-in) (user, 2026-12-12) */
-.gr-head-wait:not(.gr-header-in) .gr-logo, .gr-head-wait:not(.gr-header-in) .gr-pill { opacity: 0; transform: translateY(.6em); filter: blur(calc(var(--gr-blur) * .6)); }
+.gr-head-wait:not(.gr-header-in) .gr-logo { opacity: 0; transform: translateY(.6em); filter: blur(calc(var(--gr-blur) * .6)); }
+.gr-head-wait:not(.gr-header-in) .gr-pill { opacity: 0; }
 .gr-header-in .gr-logo, .gr-header-in .gr-pill { transition: opacity 1.4s var(--gr-ease), transform 1.5s var(--gr-ease), filter 1.4s var(--gr-ease); }   /* slower than the words, so the fade reads (user, 2026-12-12) */
 .gr-header-in .gr-pill { transition-delay: .2s; }
 @media (prefers-reduced-motion: reduce) { .gr-head-wait .gr-logo, .gr-head-wait .gr-pill { opacity: 1 !important; transform: none !important; filter: none !important; } }
@@ -375,6 +380,14 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-js .gr-about__panel.is-in::before {
 	filter: none; transform: none;
 	transition: filter 1.2s var(--gr-ease), transform 1.3s var(--gr-ease);
+}
+/* About photo on scroll: a gentle zoom and a slow vertical drift (parallax). motion.js sets the two variables;
+   `scale` and `translate` stack with the reveal's `transform` and are not transitioned, so they follow the scroll 1:1. */
+.gr-about__panel::before { scale: var(--gr-about-s, 1); translate: 0 var(--gr-about-y, 0); will-change: transform, scale, translate; }
+/* Flat darkening over the photo, same everywhere, so the white text reads better (user, 2026-12-15). Sits above the moving photo and does not move with it. */
+.gr-about__panel::after {
+	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+	background: rgba(0,0,0,.05);
 }
 
 /* Words (About text, Contact): fade up and un-blur one after another when their block reveals */
@@ -453,6 +466,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	.gr-js [data-reveal] { opacity: 1; transform: none; filter: none; }
 	.gr-js .gr-w { opacity: 1; transform: none; filter: none; }
 	.gr-js .gr-about__panel::before { filter: none; transform: none; }
+	.gr-about__panel::before { scale: none; translate: none; }
 }
 
 /* Handelsblatt tile: layered SVG (inc/tile-handelsblatt.php). At rest it looks like the flat thumbnail; on hover (mouse) or when centred (phones) it plays. */
