@@ -255,3 +255,54 @@
 		title.style.transition = ''; title.style.color = '';
 	} );
 } )();
+
+
+/* Scrolling tablet screen (Rolf Benz): the tall page screenshot scrolls down like a thumb on glass (short flicks that
+   decelerate, with small reading pauses), rests at the end, then scrolls back up and rests. Starts 2 s after it comes into view; runs only while visible. */
+( function () {
+	var boxes = document.querySelectorAll( '.gr-scrollshot' );
+	if ( ! boxes.length ) return;
+	var reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	if ( reduce ) return;
+	// Down: share of the page per flick, flick seconds, pause after it. Up: fewer, longer, smoother moves.
+	var DOWN = [ [ .09, 1.5, .5 ], [ .12, 1.8, .9 ], [ .10, 1.5, .4 ], [ .13, 1.9, .8 ], [ .08, 1.4, .6 ], [ .14, 2.0, 1.0 ], [ .11, 1.6, .5 ], [ .09, 1.4, .7 ], [ .14, 1.9, 0 ] ];
+	var UP = [ [ .25, 2.2, .15 ], [ .22, 2.0, .15 ], [ .20, 1.9, .15 ], [ .18, 1.8, .15 ], [ .15, 1.7, 0 ] ];
+	var END_REST = 1.2, TOP_REST = 1.2, START_DELAY = 2000;
+	function outQuart( t ) { return 1 - Math.pow( 1 - t, 4 ); }
+	function inOut( t ) { return t < .5 ? 4 * t * t * t : 1 - Math.pow( -2 * t + 2, 3 ) / 2; }
+	// One loop as a list of { t0, t1, from, to, ease } on a 0..1 position scale.
+	function timeline() {
+		var segs = [], t = 0, pos = 0;
+		DOWN.forEach( function ( d ) { segs.push( { t0: t, t1: t + d[ 1 ], from: pos, to: pos + d[ 0 ], ease: outQuart } ); t += d[ 1 ] + d[ 2 ]; pos += d[ 0 ]; } );
+		t += END_REST;
+		UP.forEach( function ( d ) { segs.push( { t0: t, t1: t + d[ 1 ], from: pos, to: pos - d[ 0 ], ease: inOut } ); t += d[ 1 ] + d[ 2 ]; pos -= d[ 0 ]; } );
+		return { segs: segs, total: t + TOP_REST };
+	}
+	var tl = timeline();
+	function at( time ) {
+		time = time % tl.total;
+		var p = 0;
+		for ( var i = 0; i < tl.segs.length; i++ ) {
+			var s = tl.segs[ i ];
+			if ( time >= s.t1 ) { p = s.to; continue; }
+			if ( time >= s.t0 ) p = s.from + ( s.to - s.from ) * s.ease( ( time - s.t0 ) / ( s.t1 - s.t0 ) );
+			else p = s.from;
+			break;
+		}
+		return Math.max( 0, Math.min( 1, p ) );
+	}
+	Array.prototype.forEach.call( boxes, function ( box ) {
+		var img = box.querySelector( 'img' ), range = 0, raf = 0, start = 0, visible = false;
+		function measure() { range = Math.max( 0, img.offsetHeight - box.clientHeight ); }
+		function frame( now ) {
+			if ( ! start ) start = now + START_DELAY;   // waits 2 s after it scrolls into view
+			img.style.transform = 'translate3d(0,' + ( -at( Math.max( 0, now - start ) / 1000 ) * range ).toFixed( 1 ) + 'px,0)';
+			raf = requestAnimationFrame( frame );
+		}
+		function run() { if ( ! raf && visible ) { measure(); start = 0; raf = requestAnimationFrame( frame ); } }
+		function halt() { cancelAnimationFrame( raf ); raf = 0; }
+		img.addEventListener( 'load', measure );
+		window.addEventListener( 'resize', measure );
+		new IntersectionObserver( function ( es ) { visible = es[ 0 ].isIntersecting; visible ? run() : halt(); }, { threshold: .25 } ).observe( box );
+	} );
+} )();

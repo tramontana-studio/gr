@@ -269,6 +269,8 @@ html.gr-pushed .gr-m-intro__title .gr-w { opacity: 1 !important; transform: none
 	inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); max-width: none; max-height: none;
 }
 
+/* Rolf Benz: the table/chair photo (2nd tile of the feature mosaic) shows less of its top (user, 2026-12-15) */
+.gr-m-mosaic--feature > .gr-ph:nth-child(2) > img.wp-block-cover__image-background { object-position: 50% 80%; }
 /* A mosaic right after a colour band touches it, no white gap (user, 2026-12-09, Rolf Benz) */
 :where(.gr-case__content, .is-root-container) > .gr-m-band + .gr-m-mosaic { margin-top: 0; }
 
@@ -378,3 +380,7 @@ html.gr-pushed .gr-m-intro__title .gr-w { opacity: 1 !important; transform: none
 /* An embedded video in a staggered band (Zeit Wert geben) stays full width on tablet and phone too
    (the alternating rule counts it as an even item) */
 @media (max-width: 1024px) { .gr-m-stagger > .gr-embed.is-style-video:nth-of-type(n) { grid-column: 1 / -1; } }
+
+/* ---------- Scrolling tablet screen (2026-12-15, Rolf Benz): 4:3 like the iPad image above, the tall page moves behind it (case.js) ---------- */
+.gr-m-device .gr-scrollshot { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: #1a1a1a; }
+.gr-scrollshot img { display: block; width: 100%; height: auto; will-change: transform; transform: translate3d(0, 0, 0); }
