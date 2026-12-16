@@ -155,6 +155,23 @@ add_filter( 'render_block_core/group', function ( $html, $block ) {
 }, 5, 2 );
 
 /**
+ * A slide is hidden while its case page isn't published (draft, pending, private, trashed or deleted).
+ * The case is found from the /work/<slug>/ link in the slide's title, so it works for the page content stored
+ * in the database as well as for the default content. Only the public front end is affected; tiles without
+ * a /work/ link are left alone. "Next project" already skips unpublished cases (inc/work.php).
+ */
+add_filter( 'render_block_core/group', function ( $html, $block ) {
+	if ( is_admin() || ! preg_match( '/(?:^|\s)gr-tile(?:\s|$)/', $block['attrs']['className'] ?? '' ) ) {
+		return $html;
+	}
+	if ( ! preg_match( '#class="[^"]*\bgr-tile__title\b[^"]*"[^>]*>\s*(?:<(?!a\b)[a-z]+[^>]*>\s*)*<a\b[^>]*?href="[^"]*?/work/([a-z0-9-]+)/?"#i', $html, $m ) ) {
+		return $html;
+	}
+	$page = get_page_by_path( 'work/' . $m[1] );   // any status: checked below
+	return ( $page && 'publish' === $page->post_status ) ? $html : '';
+}, 4, 2 );
+
+/**
  * Slider tiles link to their case page again (user, 2026-12-15): the title keeps its link and a click anywhere on the
  * slide follows it (motion.js). The "case intro on click" (2026-12) is switched off; flip GR_TILE_INTRO to bring it back.
  */
