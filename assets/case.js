@@ -258,7 +258,7 @@
 
 
 /* Scrolling tablet screen (Rolf Benz): the tall page screenshot scrolls down like a thumb on glass (short flicks that
-   decelerate, with small reading pauses), rests at the end, then scrolls back up and rests. Runs only while visible. */
+   decelerate, with small reading pauses), rests at the end, then scrolls back up and rests. Starts 2 s after it comes into view; runs only while visible. */
 ( function () {
 	var boxes = document.querySelectorAll( '.gr-scrollshot' );
 	if ( ! boxes.length ) return;
@@ -295,7 +295,7 @@
 		var img = box.querySelector( 'img' ), range = 0, raf = 0, start = 0, visible = false;
 		function measure() { range = Math.max( 0, img.offsetHeight - box.clientHeight ); }
 		function frame( now ) {
-			if ( ! start ) start = now + START_DELAY;
+			if ( ! start ) start = now + START_DELAY;   // waits 2 s after it scrolls into view
 			img.style.transform = 'translate3d(0,' + ( -at( Math.max( 0, now - start ) / 1000 ) * range ).toFixed( 1 ) + 'px,0)';
 			raf = requestAnimationFrame( frame );
 		}

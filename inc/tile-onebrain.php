@@ -26,10 +26,9 @@ function giampiero_tile_onebrain() {
 		. '<path pathLength="1" d="M1172 73 L1151 137 L1152 140 L1155 143 L1212 143 L1214 142 L1216 139 L1216 136 L1194 71 L1191 69 L1176 69 L1174 70 Z" style="animation-delay:0.84s;animation-duration:0.30s"/>'
 		. '<path pathLength="1" d="M1305 13 L1305 213 L1371 213 L1371 13 L1370 12 L1306 12 Z" style="animation-delay:0.91s;animation-duration:0.36s"/>'
 		. '<path pathLength="1" d="M1380 12 L1380 213 L1444 213 L1444 105 L1445 104 L1449 104 L1452 107 L1518 213 L1592 213 L1592 12 L1529 12 L1528 13 L1528 120 L1527 121 L1522 121 L1455 12 Z" style="animation-delay:0.95s;animation-duration:0.49s"/>'
-		. '</g></mask>'
-		. '<mask id="gr-ob-ring" maskUnits="userSpaceOnUse" x="480" y="400" width="330" height="330"><path class="gr-ob__ring" pathLength="1" fill="none" stroke="#fff" stroke-width="110" d="M644 483 a74 74 0 1 1 0 148 a74 74 0 1 1 0 -148"/></mask></defs>'
+		. '</g></mask></defs>'
 		. '<g class="gr-ob__zoom"><image data-gr-src="' . $photo . '" x="0" y="0" width="1000" height="1250" preserveAspectRatio="none"/></g>'
-		. '<g class="gr-ob__word"><g transform="translate(120 571) scale(.475)"><image class="gr-ob__wordfull" data-gr-src="' . $word . '" x="0" y="0" width="1600" height="227" preserveAspectRatio="none"/><image data-gr-src="' . $word . '" x="0" y="0" width="1600" height="227" preserveAspectRatio="none" mask="url(#gr-ob-pen)"/></g></g>'
-		. '<g class="gr-ob__spin" mask="url(#gr-ob-ring)"><image class="gr-ob__logo" data-gr-src="' . $logo . '" x="546" y="459" width="196" height="196" preserveAspectRatio="none"/></g>'   // centre 644 557, as in the composite
+		. '<g class="gr-ob__word"><g transform="translate(120 571) scale(.475)"><image data-gr-src="' . $word . '" x="0" y="0" width="1600" height="227" preserveAspectRatio="none" mask="url(#gr-ob-pen)"/></g></g>'
+		. '<g class="gr-ob__spin"><image class="gr-ob__logo" data-gr-src="' . $logo . '" x="546" y="459" width="196" height="196" preserveAspectRatio="none"/></g>'   // centre 644 557, as in the composite
 		. '</svg>';
 }
