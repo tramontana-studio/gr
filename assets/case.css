@@ -218,7 +218,7 @@ html.gr-pushed .gr-m-intro__title .gr-w { opacity: 1 !important; transform: none
 	.gr-m-mosaic > .gr-ph { grid-column: span 2; }   /* phones: squares two per row, like the live site's 12/12 grid items */
 	.gr-m-mosaic > .gr-ph.is-style-wide, .gr-m-mosaic > .gr-ph.is-style-landscape, .gr-m-mosaic > .gr-ph.is-style-video { grid-column: 1 / -1; aspect-ratio: 24 / 13; }   /* live site: full-width grid items are 24:13 */
 	.gr-m-media.is-full .wp-block-cover.gr-ph:not([class*="is-style-"]) { aspect-ratio: 1; }   /* live site: the phone hero is a square (the *_hero_m image) */
-	.gr-m-device--narrow > * { margin-inline: var(--gr-gutter); }   /* small device images (icon sets): one more gutter in on each side */
+	.gr-m-device--narrow > * { margin-inline: var(--gr-gutter); }   /* small device images (icon sets): one more gutter in on each side, uses the page gutter like everything else */
 	.gr-m-masonry { columns: 2; }
 	.gr-m-awards__row > .gr-ph { grid-column: 1 / span 3; }
 	.gr-m-awards__text { grid-column: 1 / -1; margin-top: var(--space-8); }
@@ -269,8 +269,9 @@ html.gr-pushed .gr-m-intro__title .gr-w { opacity: 1 !important; transform: none
 	inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); max-width: none; max-height: none;
 }
 
-/* Rolf Benz: the table/chair photo (2nd tile of the feature mosaic) shows less of its top (user, 2026-12-15) */
+/* Rolf Benz chair tile (2nd in the feature mosaic): show a bit more of the image's top (user, 2026-12-15) */
 .gr-m-mosaic--feature > .gr-ph:nth-child(2) > img.wp-block-cover__image-background { object-position: 50% 80%; }
+
 /* A mosaic right after a colour band touches it, no white gap (user, 2026-12-09, Rolf Benz) */
 :where(.gr-case__content, .is-root-container) > .gr-m-band + .gr-m-mosaic { margin-top: 0; }
 
