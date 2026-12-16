@@ -1099,3 +1099,13 @@ html.gr-has-cursor .cky-switch input { cursor: pointer !important; }
 /* Hide the CookieYes floating "revisit consent" button (banner itself stays) */
 .cky-btn-revisit-wrapper,
 .cky-btn-revisit { display: none !important; }
+
+
+/* Rules the homepage needs from case.css (copied verbatim): the homepage no longer loads case.css. */
+:root {
+	--gr-m-space: var(--space-block);
+	--gr-band-pad: var(--space-block);
+}
+:root { --gr-intro-top: clamp(var(--space-160), 22vw, var(--space-320)); }
+.gr-tile { position: relative; }
+.gr-tile__title a:not([href="#"])::after { content: ""; position: absolute; inset: 0; }

@@ -24,6 +24,7 @@ require_once __DIR__ . '/inc/project-order.php';
 require_once __DIR__ . '/inc/heatmap.php';
 require_once __DIR__ . '/inc/legal.php';
 require_once __DIR__ . '/inc/analytics.php';
+require_once __DIR__ . '/inc/htaccess-performance.php';
 
 add_action( 'wp_enqueue_scripts', function () {
 	$ver = wp_get_theme()->get( 'Version' ) . '.' . filemtime( __DIR__ . '/assets/site.css' );
@@ -34,7 +35,11 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_script( 'giampiero', get_theme_file_uri( 'assets/site.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/site.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'giampiero-transition', get_theme_file_uri( 'assets/transition.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/transition.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	// Case study modules: styles on every page (the modules can be used anywhere), reveals script too.
-	wp_enqueue_style( 'giampiero-case', get_theme_file_uri( 'assets/case.css' ), array( 'giampiero' ), $ver . '.' . filemtime( __DIR__ . '/assets/case.css' ) );
+	// The homepage uses none of the module styles (the few shared rules it needs live at the end of site.css),
+	// so it skips this render-blocking 29 KB file. If modules are ever added to the homepage, remove the condition.
+	if ( ! is_front_page() ) {
+		wp_enqueue_style( 'giampiero-case', get_theme_file_uri( 'assets/case.css' ), array( 'giampiero' ), $ver . '.' . filemtime( __DIR__ . '/assets/case.css' ) );
+	}
 	wp_enqueue_script( 'giampiero-case', get_theme_file_uri( 'assets/case.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/case.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	// Side-by-side Vimeo films: start together when scrolled into view.
 	wp_enqueue_script( 'giampiero-vimeo-sync', get_theme_file_uri( 'assets/vimeo-sync.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/vimeo-sync.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
@@ -72,6 +77,7 @@ add_action( 'wp_head', function () {
 	// Everything the first paint needs comes from this origin: no Google Fonts stylesheet, no third-party connection.
 	echo '<link rel="preload" href="' . esc_url( $u( 'assets/fonts/Switzer-Variable.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
 	echo '<link rel="preload" href="' . esc_url( $u( 'assets/fonts/stix-two-text-400-latin.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	echo '<link rel="preload" href="' . esc_url( $u( 'assets/fonts/geist-mono-500-latin.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";   // the font gate below waits for it too
 	if ( is_front_page() ) {   // the first slide's photo (the others load as the slider scrolls)
 		echo '<link rel="preload" as="image" href="' . esc_url( $u( 'assets/images/work/handelsblatt-photo.webp' ) ) . '" fetchpriority="high">' . "\n";
 	}
