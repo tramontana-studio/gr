@@ -23,6 +23,7 @@ require_once __DIR__ . '/inc/home-page.php';
 require_once __DIR__ . '/inc/project-order.php';
 require_once __DIR__ . '/inc/heatmap.php';
 require_once __DIR__ . '/inc/legal.php';
+require_once __DIR__ . '/inc/analytics.php';
 
 add_action( 'wp_enqueue_scripts', function () {
 	$ver = wp_get_theme()->get( 'Version' ) . '.' . filemtime( __DIR__ . '/assets/site.css' );

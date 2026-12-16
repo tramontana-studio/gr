@@ -1046,3 +1046,39 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	.gr-tile__media > .gr-fb { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
 	.gr-tile.is-center .gr-tile__media > .gr-fb { filter: grayscale(0); }
 }
+
+/* CookieYes banner: black buttons instead of the plugin's default blue. */
+.cky-consent-container .cky-btn-accept,
+.cky-consent-container .cky-btn-reject,
+.cky-consent-container .cky-btn-preferences,
+.cky-modal .cky-btn-accept,
+.cky-modal .cky-btn-reject,
+.cky-modal .cky-btn-preferences {
+	background-color: #000 !important;
+	border-color: #000 !important;
+	color: #fff !important;
+}
+.cky-consent-container .cky-btn-customize,
+.cky-modal .cky-btn-customize {
+	background-color: transparent !important;
+	border-color: #000 !important;
+	color: #000 !important;
+}
+.cky-consent-container .cky-show-desc-btn,
+.cky-modal .cky-show-desc-btn,
+.cky-consent-container a,
+.cky-modal a {
+	color: #000 !important;
+}
+.cky-switch input:checked + .cky-slider { background-color: #000 !important; }
+/* CookieYes banner and preference layer: square corners, fully rounded (pill) buttons like Contact. */
+.cky-consent-container,
+.cky-consent-container .cky-consent-bar,
+.cky-modal,
+.cky-modal .cky-preference-center {
+	border-radius: 0 !important;
+}
+.cky-consent-container .cky-btn,
+.cky-modal .cky-btn {
+	border-radius: 999px !important;
+}
