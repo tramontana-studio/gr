@@ -24,6 +24,7 @@ require_once __DIR__ . '/inc/project-order.php';
 require_once __DIR__ . '/inc/heatmap.php';
 require_once __DIR__ . '/inc/legal.php';
 require_once __DIR__ . '/inc/analytics.php';
+require_once __DIR__ . '/inc/social-meta.php';
 require_once __DIR__ . '/inc/htaccess-performance.php';
 
 add_action( 'wp_enqueue_scripts', function () {
