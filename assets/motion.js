@@ -692,7 +692,7 @@
 	   Change POINTER_MODE to switch, or set it to '' to turn both off. */
 	( function () {
 		var POINTER_MODE = 'edge', DRIFT = 48, EDGE = .14;   // EDGE: dead zone at each side, so the first and last tile are easy to reach
-		var DEAD = .2, EDGE_VMAX = 1100, EDGE_TAU = .4;   // edge mode: half-width of the resting middle (share of the width), top speed (px/s), speed smoothing (s)
+		var DEAD = .2, EDGE_VMAX = 1100, EDGE_TAU = .4, ACC_FROM = .45, ACC_TO = 2, ACC_TIME = 3.5;   // dwell acceleration: speed factor goes from ACC_FROM to ACC_TO over ACC_TIME seconds spent on one side
 		var STIFF = 3.2, VMAX = 1400;   // scroll mode: spring stiffness (rad/s, lower = slower catch-up) and top speed (px/s)
 		var sl = document.querySelector( '.gr-slider' );
 		if ( ! POINTER_MODE || ! sl || reduce || ! window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) return;
@@ -719,14 +719,17 @@
 		}
 
 		if ( POINTER_MODE === 'edge' ) {
-			var px = 0, inside = false, run = false, v = 0, rafE = 0, ltE = 0, lx = -1;
+			var px = 0, inside = false, run = false, v = 0, rafE = 0, ltE = 0, lx = -1, dwell = 0, dir = 0;
 			var frameE = function ( now ) {
 				var dt = Math.min( .05, ( now - ( ltE || now ) ) / 1000 ); ltE = now;
 				var max = sl.scrollWidth - sl.clientWidth, goalV = 0;
 				if ( inside && run ) {
 					var off = px - .5, a = Math.abs( off ), s = Math.min( 1, Math.max( 0, ( a - DEAD ) / ( .5 - DEAD ) ) );
-					goalV = Math.sign( off ) * EDGE_VMAX * s * s * ( 3 - 2 * s );   // smoothstep ease: gentle near the dead zone, full at the edge
+					if ( Math.sign( off ) !== dir ) { dir = Math.sign( off ); dwell = 0; }
+					var q = Math.min( 1, dwell / ACC_TIME ); dwell += dt;
+					goalV = Math.sign( off ) * EDGE_VMAX * ( ACC_FROM + ( ACC_TO - ACC_FROM ) * q * q * ( 3 - 2 * q ) ) * s * s * ( 3 - 2 * s );   // smoothstep ease: gentle near the dead zone, full at the edge
 				}
+				if ( ! goalV ) { dwell = 0; dir = 0; }   // left the side (or back in the middle): start slow again
 				v += ( goalV - v ) * ( 1 - Math.exp( -dt / EDGE_TAU ) );   // smoothed speed: gentle starts and stops
 				var pos = sl.scrollLeft, next = pos + v * dt;
 				var room = v > 0 ? max - pos : pos, soft = Math.min( 1, room / 180 );   // slow down into the ends, no jolt
