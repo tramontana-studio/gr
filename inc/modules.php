@@ -171,6 +171,19 @@ function gr_m_device( $bg, array $styles, $variant = '' ) {
 }
 
 /**
+ * Scrolling screen (2026-12-15, Rolf Benz): a tall page screenshot in a 4:3 tablet screen that scrolls down to the end
+ * and back (case.js, ".gr-scrollshot"). A shortcode so the image URL follows the site address; $file is in assets/images/work.
+ */
+add_shortcode( 'gr_scrollshot', function ( $atts ) {
+	$atts = shortcode_atts( array( 'file' => '', 'alt' => '' ), $atts );
+	$url  = get_theme_file_uri( 'assets/images/work/' . sanitize_file_name( $atts['file'] ) );
+	return '<div class="gr-scrollshot"><img src="' . esc_url( $url ) . '" alt="' . esc_attr( $atts['alt'] ) . '" loading="lazy" decoding="async"></div>';
+} );
+function gr_scrollshot( $file, $alt = '' ) {
+	return "<!-- wp:shortcode -->\n[gr_scrollshot file=\"" . $file . "\" alt=\"" . $alt . "\"]\n<!-- /wp:shortcode -->\n";
+}
+
+/**
  * Mosaic: squares (3 columns) and wides (6 columns) on the grid.
  * $variant 'feature': four images as one big square, a portrait and two stacked tiles (desktop).
  * $variant 'pair': 16:9 images two per row, edge to edge (see gr_m_device for device pair vs mosaic pair).

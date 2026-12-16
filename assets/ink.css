@@ -1,0 +1,18 @@
+/* Ink bleed TEST (user, 2026-12-12): text near the top and bottom of the screen always looks like soft, spread ink; it sharpens towards the middle (like bassbcn.com). Replaces the blur of the text reveals. Driven by ink.js.
+   To revert: set GR_INK_TEST to false in functions.php (or delete ink.css + ink.js). */
+html.gr-ink.gr-js .gr-w, html.gr-ink.gr-js .is-in .gr-w { filter: none; }   /* no blur; ink.js sets the ink inline */
+html.gr-ink .gr-ink-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* Text that reveals as one block: no blur, the ink filter (set inline by ink.js) replaces it */
+html.gr-ink .gr-section-label[data-reveal], html.gr-ink .gr-acc[data-reveal],
+html.gr-ink .gr-inline-list li[data-reveal], html.gr-ink .gr-m-awards__label[data-reveal],
+html.gr-ink .gr-tile[data-reveal] { filter: none; }
+/* Slider tiles: only the image still blurs in; the title below it inks in */
+html.gr-js.gr-ink .gr-tile[data-reveal] .gr-tile__media {
+	filter: blur(var(--gr-blur));
+	transition: background var(--gr-slow) var(--gr-ease), filter .4s var(--gr-ease);
+}
+html.gr-js.gr-ink .gr-tile[data-reveal].is-in .gr-tile__media {
+	filter: none;
+	transition: background var(--gr-slow) var(--gr-ease), filter .85s var(--gr-ease) var(--gr-delay, 0s);
+}

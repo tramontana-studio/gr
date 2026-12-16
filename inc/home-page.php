@@ -155,11 +155,12 @@ add_filter( 'render_block_core/group', function ( $html, $block ) {
 }, 5, 2 );
 
 /**
- * Slider tiles don't open their case for now ("Coming soon"): the title is printed as plain text. The links stay in the
- * page content (project order and the case pages' next-project links read them), they are only dropped when rendering.
+ * Slider tiles link to their case page again (user, 2026-12-15): the title keeps its link and a click anywhere on the
+ * slide follows it (motion.js). The "case intro on click" (2026-12) is switched off; flip GR_TILE_INTRO to bring it back.
  */
+defined( 'GR_TILE_INTRO' ) || define( 'GR_TILE_INTRO', false );
 add_filter( 'render_block_core/paragraph', function ( $html, $block ) {
-	if ( false === strpos( ' ' . ( $block['attrs']['className'] ?? '' ) . ' ', ' gr-tile__title ' ) ) {
+	if ( ! GR_TILE_INTRO || false === strpos( ' ' . ( $block['attrs']['className'] ?? '' ) . ' ', ' gr-tile__title ' ) ) {
 		return $html;
 	}
 	// Click on a slide: its case intro shows on a light grey circle (motion.js). The text is read from the case page itself.

@@ -4,6 +4,12 @@
 	root.classList.add( 'gr-js' );
 	var reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
+	/* Header logo and Contact: fade up and un-blur like the words, once the page has faded in (gr:ready) (user, 2026-12-12).
+	   Done here and not with the body fade, because the header's blend mode only shows properly once the body is opaque. */
+	function headerIn() { root.classList.add( 'gr-header-in' ); }
+	if ( window.__grReady ) headerIn(); else window.addEventListener( 'gr:ready', headerIn );
+	setTimeout( headerIn, 4000 );   // safety
+
 	/* ---------- Smooth (inertial) wheel scrolling ---------- */
 	var scroller = { to: function ( y ) { window.scrollTo( { top: y, behavior: reduce ? 'auto' : 'smooth' } ); } };
 	var finePointer = window.matchMedia( '(pointer: fine)' ).matches;
@@ -79,6 +85,173 @@
 		scroller.to( el.getBoundingClientRect().top + window.scrollY );
 		history.replaceState( null, '', a.getAttribute( 'href' ) );
 	} );
+
+	/* ---------- Homepage snap: intro -> Selected works -> What I can help you with (user, 2026-12-12) ----------
+	   Three stations: the top (intro), the works slider centred in the viewport, and the services accordion
+	   centred too (each lines up under the header instead when it is taller than the screen). Between the top and the accordion a scroll gesture (wheel, trackpad, swipe,
+	   arrow/space/page keys) glides to the next station in its direction; below the accordion scrolling is free,
+	   and scrolling up past it snaps back to the slider. The intro fades out as the page moves to the slider.
+	   Sideways gestures are left to the slider. */
+	( function () {
+		var intro = document.querySelector( '.gr-intro' );
+		var works = intro && document.querySelector( '.gr-intro + .gr-works' );
+		var servicesSec = works && document.querySelector( '.gr-works + .gr-services' );   // the accordion section
+		var services = servicesSec && ( servicesSec.querySelector( '.gr-section-label' ) || servicesSec );
+		if ( ! services ) return;
+		var header = document.querySelector( '.gr-header' );
+		var phone = window.matchMedia( '(max-width: 767px)' );
+		var EPS = 12, DURATION = 800, QUIET = 180;   // EPS: px from a station that still counts as on it (the glide eases in the last few px)
+		var yWorks = 0, yServ = 0;
+		// Layout positions (offsetTop), so the scroll-reveal transforms on the labels and tiles don't shift the stations.
+		function pageTop( el ) { var t = 0; for ( ; el; el = el.offsetParent ) t += el.offsetTop; return t; }
+		function measure() {
+			var vh = window.innerHeight, top = header ? header.offsetHeight : 0;
+			var wt = pageTop( works ), wh = works.offsetHeight;
+			// Centred in the viewport; when the block is taller than the room under the header, line it up under the header.
+			yWorks = wh <= vh - 2 * top ? wt + wh / 2 - vh / 2 : wt - top;
+			yWorks = Math.max( 0, Math.round( yWorks ) );
+			// The accordion block (label to last item) is centred the same way (user, 2026-12-12).
+			var st = pageTop( services ), sh = pageTop( servicesSec ) + servicesSec.offsetHeight - st;
+			// Phones (up to 767px): the accordion lines up under the header instead (user, 2026-12-12).
+			yServ = sh <= vh - 2 * top && ! phone.matches ? st + sh / 2 - vh / 2 : st - top;
+			yServ = Math.max( yWorks + 1, Math.round( yServ ) );
+		}
+		function stations() {
+			measure();
+			var s = yWorks > EPS ? [ 0, yWorks ] : [ 0 ];
+			if ( ! servicesSec.querySelector( 'details[open]' ) ) s.push( yServ );   // an open accordion item: no snap to the accordion, free scrolling below the slider (user, 2026-12-12)
+			return s;
+		}
+		// Where a gesture in direction dir (1 down, -1 up) should go from here, or null for free scrolling.
+		function targetFor( dir ) {
+			var s = stations(), y = window.scrollY, last = s[ s.length - 1 ], i;
+			if ( dir > 0 ) {
+				if ( y >= last - EPS ) return null;   // at or below the accordion: free
+				for ( i = 0; i < s.length; i++ ) if ( s[ i ] > y + EPS ) return s[ i ];
+			} else {
+				if ( y > last + EPS || y <= EPS ) return null;   // below the accordion, or already at the top
+				for ( i = s.length - 1; i >= 0; i-- ) if ( s[ i ] < y - EPS ) return s[ i ];
+			}
+			return null;
+		}
+
+		var gliding = false, goal = 0, t0 = 0, lastEvt = 0, lastMag = 0, held = false;
+		function done() { return Math.abs( window.scrollY - goal ) < 6 || performance.now() - t0 > DURATION + 200; }
+		function watch() { if ( gliding && done() ) gliding = false; if ( gliding ) requestAnimationFrame( watch ); }
+		function glide( y ) {
+			goal = y; t0 = performance.now(); gliding = held = true;
+			if ( root.classList.contains( 'gr-smooth' ) || reduce ) {
+				scroller.to( y );   // desktop: the inertial scroller's eased glide (about 0.8 s); reduced motion: a jump
+				requestAnimationFrame( watch );
+			} else {
+				// Touch: a time-based ease-in-out, independent of the browser's own smooth scrolling.
+				var from = window.scrollY;
+				root.style.scrollBehavior = 'auto';
+				( function step( now ) {
+					var p = Math.min( 1, ( now - t0 ) / DURATION ), e = p < .5 ? 4 * p * p * p : 1 - Math.pow( -2 * p + 2, 3 ) / 2;
+					window.scrollTo( 0, from + ( goal - from ) * e );
+					if ( p < 1 ) requestAnimationFrame( step ); else { root.style.scrollBehavior = ''; gliding = false; }
+				} )( t0 );
+			}
+		}
+		// Glides swallow the rest of the gesture (trackpad inertia, held keys) until it stops or a new one starts.
+		function busy( mag ) {
+			var now = performance.now(), quiet = now - lastEvt > QUIET, fresh = mag > lastMag * 1.6 && mag > 12;
+			lastEvt = now; lastMag = mag;
+			if ( gliding ) return true;
+			if ( held && ! quiet && ! fresh ) return true;
+			held = false;
+			return false;
+		}
+
+		window.addEventListener( 'wheel', function ( e ) {
+			if ( e.ctrlKey || Math.abs( e.deltaX ) > Math.abs( e.deltaY ) || ! e.deltaY ) return;
+			if ( busy( Math.abs( e.deltaY ) ) ) { e.preventDefault(); return; }
+			var y = targetFor( e.deltaY > 0 ? 1 : -1 );
+			if ( y === null ) return;
+			e.preventDefault();   // the inertial scroller skips prevented events
+			glide( y );
+		}, { passive: false, capture: true } );
+
+		window.addEventListener( 'keydown', function ( e ) {
+			if ( e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ) return;
+			var t = e.target;
+			if ( t && ( t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test( t.tagName ) ) && e.key === ' ' ) return;
+			if ( t && ( t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test( t.tagName ) ) ) return;
+			var dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[ e.key ];
+			if ( ! dir ) return;
+			if ( gliding ) { e.preventDefault(); return; }
+			var y = targetFor( dir );
+			if ( y === null ) return;
+			e.preventDefault();
+			glide( y );
+		} );
+
+		// Touch: the axis and direction are read from the first move; a vertical move in the snap zone
+		// takes over the whole gesture (no native scroll), a sideways one stays with the slider.
+		var tx = 0, ty = 0, mode = '';
+		window.addEventListener( 'touchstart', function ( e ) {
+			mode = e.touches.length > 1 ? 'free' : gliding ? 'snap' : '';
+			tx = e.touches[ 0 ].clientX; ty = e.touches[ 0 ].clientY;
+		}, { passive: true } );
+		window.addEventListener( 'touchmove', function ( e ) {
+			if ( mode === 'free' ) return;
+			if ( mode === 'snap' ) { if ( e.cancelable ) e.preventDefault(); return; }
+			if ( e.touches.length > 1 ) { mode = 'free'; return; }
+			var dx = e.touches[ 0 ].clientX - tx, dy = e.touches[ 0 ].clientY - ty;
+			if ( ! dx && ! dy ) return;
+			if ( Math.abs( dx ) > Math.abs( dy ) ) { mode = 'free'; return; }
+			var y = targetFor( dy < 0 ? 1 : -1 );   // finger up = page down
+			if ( y === null || ! e.cancelable ) { mode = 'free'; return; }
+			mode = 'snap';
+			e.preventDefault();
+			glide( y );
+		}, { passive: false } );
+
+		// The intro fades out on the way to the slider (and back in on the way up).
+		var fadeRaf = 0;
+		function fade() {
+			fadeRaf = 0;
+			var o = yWorks > EPS ? Math.max( 0, Math.min( 1, 1 - window.scrollY / ( yWorks * 0.85 ) ) ) : 1;
+			intro.style.opacity = o < 1 ? o.toFixed( 3 ) : '';
+			intro.style.visibility = o <= 0 ? 'hidden' : '';
+		}
+		function queueFade() { if ( ! fadeRaf ) fadeRaf = requestAnimationFrame( fade ); }
+		window.addEventListener( 'scroll', queueFade, { passive: true } );
+		window.addEventListener( 'resize', function () { measure(); queueFade(); } );
+		window.addEventListener( 'load', function () { measure(); queueFade(); } );
+		measure(); fade();
+	} )();
+
+	/* ---------- About photo: parallax on scroll (user, 2026-12-15) ----------
+	   While the panel crosses the viewport the photo starts lower in its frame and slides up into place (faster than the page). It is
+	   held slightly zoomed in so the slide never shows an edge. Only two CSS variables change (read by `scale` and `translate` on the photo layer, so
+	   they stack with the reveal's own `transform`); nothing runs while the panel is off screen or with reduced motion. */
+	( function () {
+		var panel = document.querySelector( '.gr-about__panel' );
+		if ( ! panel || reduce ) return;
+		var DRIFT = 10;   // the photo starts 10% of the panel height lower and slides up into place; it is held at a fixed, just-enough zoom (1 + 2 x drift) so no edge shows, there is no zoom animation
+		var raf = 0, on = false;
+		function update() {
+			raf = 0;
+			var r = panel.getBoundingClientRect(), vh = window.innerHeight;
+			var span = vh + r.height;
+			var topAtEnd = r.top + window.scrollY - Math.max( 0, document.documentElement.scrollHeight - vh );   // where the panel sits once the page is scrolled to the bottom
+			var pEnd = Math.min( 1, Math.max( 0.3, ( vh - topAtEnd ) / span ) );   // the panel is near the page end, so the pass finishes there, not when it would leave the screen
+			var p = Math.max( 0, Math.min( 1, ( vh - r.top ) / span / pEnd ) );   // 0: panel just below the fold, 1: scrolled as far as it goes
+			panel.style.setProperty( '--gr-about-s', ( 1 + 2 * DRIFT / 100 ).toFixed( 4 ) );   // fixed zoom, just enough to cover the slide
+			panel.style.setProperty( '--gr-about-y', ( ( 1 - p ) * DRIFT ).toFixed( 3 ) + '%' );
+		}
+		function queue() { if ( on && ! raf ) raf = requestAnimationFrame( update ); }
+		if ( 'IntersectionObserver' in window ) {
+			new IntersectionObserver( function ( en ) { on = en[ 0 ].isIntersecting; queue(); }, { rootMargin: '10% 0px' } ).observe( panel );
+		} else {
+			on = true;
+		}
+		window.addEventListener( 'scroll', queue, { passive: true } );
+		window.addEventListener( 'resize', queue );
+		update();
+	} )();
 
 	/* ---------- Accordion: animate height open and closed ---------- */
 	var OPEN = { duration: reduce ? 0 : 850, easing: 'cubic-bezier(.45, 0, .15, 1)' };   // soft start, long soft landing
@@ -352,7 +525,7 @@
 			'<g class="gr-cursor__spin"><text><textPath href="#gr-cur-path" textLength="' + C.toFixed( 1 ) + '" lengthAdjust="spacing">open for work · open for work · open for work · </textPath></text></g></svg>' ) : null;
 		// Slider: filled white disc, difference blend; the plus is drawn black so it is "cut out" (44px like the arrow buttons).
 		var plus = slider ? makeCursor( 'gr-cursor--slider',
-			'<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#fff"/><g class="gr-cursor__plus"><path d="M12 22h20M22 12v20" stroke="#000" stroke-width="1.2"/></g></svg>' ) : null;
+			'<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#fff"/><g class="gr-cursor__plus"><path d="M12 22h20M22 12v20" stroke="#000" stroke-width="1.2"/></g><g class="gr-cursor__arrow"><path d="M11 22h22M25 14l8 8-8 8" fill="none" stroke="#000" stroke-width="1.2"/></g></svg>' ) : null;
 		// Default: 14px white dot, difference blend; grows on links and buttons.
 		var dot = makeCursor( 'gr-cursor--dot', '<span></span>' );
 		root.classList.add( 'gr-cursors' );   // CSS drops the accordion's own +/- icon on desktop when this is set
@@ -364,6 +537,7 @@
 			var t = document.elementFromPoint( mx, my );   // cursors have pointer-events: none, so this is the page element
 			if ( ! t ) return 'dot';
 			if ( panel && panel.contains( t ) ) return 'badge';
+			if ( t.closest( '.gr-m-slider--hero .gr-tile' ) ) return 'plus';   // endless hero slider: the plus shows a left/right arrow (see minus())
 			if ( slider && t.closest( '.gr-slider .gr-tile' ) ) return 'plus';   // over a slide: + (x once its intro is open)
 			if ( t.closest( '.gr-acc summary' ) ) return 'plus';
 			var acc = t.closest( 'details.gr-acc' );
@@ -374,6 +548,12 @@
 		function minus() {
 			var t = inside && document.elementFromPoint( mx, my );
 			var d = t && t.closest( 'details.gr-acc' ), tile = t && t.closest( '.gr-slider .gr-tile' );
+			// Over the endless hero slider the cursor is an arrow: left half back, right half forward (clicks do the same, loop.js).
+			var hero = t && t.closest && t.closest( '.gr-m-slider--hero .gr-slider' );
+			if ( plus ) {
+				plus.classList.toggle( 'is-arrow', !! hero );
+				if ( hero ) { var hr = hero.getBoundingClientRect(); plus.classList.toggle( 'is-left', mx < hr.left + hr.width / 2 ); }
+			}
 			if ( plus ) plus.classList.toggle( 'is-minus', !! ( d && d.open && ! d.classList.contains( 'is-closing' ) ) || !! ( tile && tile.classList.contains( 'is-open' ) ) );
 		}
 		function apply( next ) {
@@ -427,16 +607,20 @@
 		function fire() { document.dispatchEvent( new CustomEvent( 'gr:tile' ) ); }
 		function circle( r, x, y ) { return 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'; }
 		function radius( w, h, x, y ) { return Math.ceil( Math.hypot( Math.max( x, w - x ), Math.max( y, h - y ) ) ) + 2; }
+		/* The colour is a disc that scales up from the click point (transform only, on its own layer the whole time), clipped
+		   by the tile. Nothing swaps or re-rasterises when it lands: the earlier clip-path circle switched layers at the end,
+		   which made the slide flicker now and then. */
 		function close( tile ) {
 			var o = tile.__grIntro;
 			if ( ! o ) return;
 			tile.__grIntro = null;
-			tile.classList.remove( 'is-open' );
+			tile.classList.remove( 'is-open', 'is-covered' );
 			if ( open === tile ) open = null;
 			fire();
+			if ( o.an ) o.an.cancel();
 			if ( ! animate ) { o.el.remove(); return; }
 			o.el.classList.remove( 'is-on' );
-			var an = o.el.animate( [ { clipPath: circle( o.r, o.x, o.y ) }, { clipPath: circle( 0, o.x, o.y ) } ], { duration: GROW, easing: EASE, delay: 120, fill: 'forwards' } );
+			var an = o.disc.animate( [ { transform: 'scale(1)' }, { transform: 'scale(0)' } ], { duration: GROW, easing: EASE, delay: 120, fill: 'both' } );
 			an.onfinish = function () { o.el.remove(); };
 		}
 		function show( tile, cx, cy ) {
@@ -446,10 +630,13 @@
 			var b = media.getBoundingClientRect();
 			var x = cx == null ? b.width / 2 : Math.min( Math.max( cx - b.left, 0 ), b.width );
 			var y = cy == null ? b.height / 2 : Math.min( Math.max( cy - b.top, 0 ), b.height );
+			var r = radius( b.width, b.height, x, y );
 			var el = document.createElement( 'div' );
 			el.className = 'gr-tile__intro';
-			el.innerHTML = '<p></p>';
-			el.firstChild.textContent = title.getAttribute( 'data-intro' );
+			el.innerHTML = '<span class="gr-tile__disc" aria-hidden="true"></span><p></p>';
+			var disc = el.firstChild;
+			disc.style.cssText = 'left:' + ( x - r ) + 'px;top:' + ( y - r ) + 'px;width:' + ( 2 * r ) + 'px;height:' + ( 2 * r ) + 'px';
+			el.querySelector( 'p' ).textContent = title.getAttribute( 'data-intro' );
 			var facts = []; try { facts = JSON.parse( title.getAttribute( 'data-facts' ) || '[]' ); } catch ( err ) {}
 			if ( facts.length ) {
 				var dl = document.createElement( 'dl' );
@@ -461,18 +648,30 @@
 				el.appendChild( dl );
 			}
 			media.appendChild( el );
-			var o = { el: el, x: x, y: y, r: radius( b.width, b.height, x, y ) };
+			var o = { el: el, disc: disc, an: null };
 			tile.__grIntro = o;
 			tile.classList.add( 'is-open' );
 			open = tile;
 			fire();
-			if ( ! animate ) { el.classList.add( 'is-on' ); return; }
-			el.animate( [ { clipPath: circle( 0, x, y ) }, { clipPath: circle( o.r, x, y ) } ], { duration: GROW, easing: EASE, fill: 'forwards' } )
-				.onfinish = function () { if ( tile.__grIntro === o ) el.classList.add( 'is-on' ); };
+			if ( ! animate ) { tile.classList.add( 'is-covered' ); el.classList.add( 'is-on' ); return; }
+			o.an = disc.animate( [ { transform: 'scale(0)' }, { transform: 'scale(1)' } ], { duration: GROW, easing: EASE, fill: 'both' } );
+			o.an.onfinish = function () {
+				if ( tile.__grIntro !== o ) return;
+				o.an = null;
+				tile.classList.add( 'is-covered' );   // the slide's own picture, animation or video stops painting under the colour
+				el.classList.add( 'is-on' );
+			};
 		}
 		sl.addEventListener( 'click', function ( e ) {
 			var tile = e.target.closest( '.gr-tile' );
 			if ( ! tile || e.target.closest( 'a, button' ) ) return;
+			if ( ! tile.querySelector( '[data-intro]' ) ) {   // intro switched off (home-page.php): the slide opens its case page
+				var link = tile.querySelector( '.gr-tile__title a[href]' );
+				if ( ! link ) return;
+				if ( e.metaKey || e.ctrlKey || e.shiftKey ) { window.open( link.href, '_blank' ); return; }
+				link.dispatchEvent( new MouseEvent( 'click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, view: window } ) );   // through the link, so the page transition grows from the click point
+				return;
+			}
 			if ( tile.classList.contains( 'is-open' ) ) close( tile );
 			else show( tile, e.detail ? e.clientX : null, e.detail ? e.clientY : null );
 		} );

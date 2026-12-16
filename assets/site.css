@@ -103,6 +103,7 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-section-label { align-items: center; padding: 0 var(--gr-gutter); min-height: 48px; }
 .gr-section-label.has-divider { position: relative; margin-top: var(--gr-section-space); }
 .gr-section-label.has-divider::before { content: ""; position: absolute; left: 0; right: 0; top: 0; border-top: 1px solid #000; }
+.gr-services > .gr-section-label.has-divider::before { content: none; }   /* no line above "What I can help you with" (user, 2026-12-12) */
 .gr-clients .gr-section-label, .gr-awards .gr-section-label {
 	grid-column: 1 / -1; margin-inline: calc(-1 * var(--gr-gutter)); padding-inline: var(--gr-gutter);
 }
@@ -152,6 +153,8 @@ a { text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
 .gr-tile { flex: 0 0 calc(var(--tile-span) * (100cqw - (var(--grid-cols) - 1) * var(--grid-gutter)) / var(--grid-cols) + (var(--tile-span) - 1) * var(--grid-gutter)); scroll-snap-align: start; }
 .gr-tile__media { aspect-ratio: 4 / 5; background: var(--gr-grey); transition: background .3s; }
 .gr-tile:hover .gr-tile__media { background: #d6d6d6; }
+.gr-tile { cursor: pointer; }   /* the whole slide opens its case page (user, 2026-12-15) */
+.gr-slider.is-dragging .gr-tile { cursor: grabbing; }
 .gr-tile__title { margin-top: var(--space-s) !important; font-size: var(--t-body); font-weight: 500; line-height: var(--lh-text); }
 /* Tile titles: the underline draws in on hover, like the footer links (user, 2026-12-09) */
 .gr-tile__title a, .gr-tile__name {
@@ -356,6 +359,15 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	transition-delay: var(--gr-delay, 0s);
 }
 
+/* Mono texts (section labels, Contact pill) only fade in: no slide, no blur, since the scramble does the entrance (user, 2026-12-15) */
+.gr-js .gr-section-label[data-reveal] { transform: none; filter: none; }
+/* Header logo and Contact pill: fade up and un-blur once the page is in (motion.js adds .gr-header-in) (user, 2026-12-12) */
+.gr-head-wait:not(.gr-header-in) .gr-logo { opacity: 0; transform: translateY(.6em); filter: blur(calc(var(--gr-blur) * .6)); }
+.gr-head-wait:not(.gr-header-in) .gr-pill { opacity: 0; }
+.gr-header-in .gr-logo, .gr-header-in .gr-pill { transition: opacity 1.4s var(--gr-ease), transform 1.5s var(--gr-ease), filter 1.4s var(--gr-ease); }   /* slower than the words, so the fade reads (user, 2026-12-12) */
+.gr-header-in .gr-pill { transition-delay: .2s; }
+@media (prefers-reduced-motion: reduce) { .gr-head-wait .gr-logo, .gr-head-wait .gr-pill { opacity: 1 !important; transform: none !important; filter: none !important; } }
+
 /* Images (slider tiles, case study media): fade and un-blur in place, no slide-up (user, 2026-12-09) */
 .gr-js .gr-tile[data-reveal], .gr-js .gr-ph[data-reveal] { transform: none; }
 
@@ -368,6 +380,14 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-js .gr-about__panel.is-in::before {
 	filter: none; transform: none;
 	transition: filter 1.2s var(--gr-ease), transform 1.3s var(--gr-ease);
+}
+/* About photo on scroll: a gentle zoom and a slow vertical drift (parallax). motion.js sets the two variables;
+   `scale` and `translate` stack with the reveal's `transform` and are not transitioned, so they follow the scroll 1:1. */
+.gr-about__panel::before { scale: var(--gr-about-s, 1); translate: 0 var(--gr-about-y, 0); will-change: transform, scale, translate; }
+/* Flat darkening over the photo, same everywhere, so the white text reads better (user, 2026-12-15). Sits above the moving photo and does not move with it. */
+.gr-about__panel::after {
+	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+	background: rgba(0,0,0,.05);
 }
 
 /* Words (About text, Contact): fade up and un-blur one after another when their block reveals */
@@ -431,7 +451,11 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-cursor--dot.is-link span { transform: scale(1); }   /* grows to the 44px of the arrow buttons */
 .gr-cursor--dot.is-hidden span { transform: scale(0); }
 .gr-cursor__plus { transform-origin: 22px 22px; transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
-.gr-cursor--slider.is-minus .gr-cursor__plus { transform: rotate(45deg); }   /* open item: + becomes x */
+.gr-cursor--slider.is-minus .gr-cursor__plus { transform: rotate(45deg); }
+.gr-cursor__arrow { display: none; transform-origin: 22px 22px; }   /* endless hero slider: an arrow instead of the plus, pointing left on the left half */
+.gr-cursor--slider.is-arrow .gr-cursor__plus { display: none; }
+.gr-cursor--slider.is-arrow .gr-cursor__arrow { display: block; }
+.gr-cursor--slider.is-arrow.is-left .gr-cursor__arrow { transform: scaleX(-1); }   /* open item: + becomes x */
 /* Desktop with the custom cursor: the + cursor replaces the accordion's own +/- icon */
 @media (pointer: fine) and (min-width: 1025px) {
 	html.gr-cursors .gr-acc summary { padding-right: 0; }
@@ -446,6 +470,7 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	.gr-js [data-reveal] { opacity: 1; transform: none; filter: none; }
 	.gr-js .gr-w { opacity: 1; transform: none; filter: none; }
 	.gr-js .gr-about__panel::before { filter: none; transform: none; }
+	.gr-about__panel::before { scale: none; translate: none; }
 }
 
 /* Handelsblatt tile: layered SVG (inc/tile-handelsblatt.php). At rest it looks like the flat thumbnail; on hover (mouse) or when centred (phones) it plays. */
@@ -467,12 +492,12 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 @keyframes gr-hb-fill { from { opacity: 0; } to { opacity: 1; } }
 /* Messaging-app stack: each new message appears at the same spot and slides the earlier ones up (eased). */
 @keyframes gr-hb-stack {
-	0%, 25% { transform: translateY(80px); animation-timing-function: cubic-bezier(.3, 0, .15, 1); }
-	41.7%, 58.3% { transform: translateY(-60px); animation-timing-function: cubic-bezier(.3, 0, .15, 1); }
-	72.9%, 75% { transform: translateY(-170px); animation-timing-function: cubic-bezier(.3, 0, .15, 1); }
-	87.5%, 100% { transform: translateY(-264px); }
+	0%, 25% { transform: translateY(220px); animation-timing-function: cubic-bezier(.3, 0, .15, 1); }
+	41.7%, 58.3% { transform: translateY(80px); animation-timing-function: cubic-bezier(.3, 0, .15, 1); }
+	72.9%, 75% { transform: translateY(-30px); animation-timing-function: cubic-bezier(.3, 0, .15, 1); }
+	87.5%, 100% { transform: translateY(-124px); }
 }
-.gr-hb__stack { transform: translateY(-264px); }
+.gr-hb__stack { transform: translateY(-124px); }
 .gr-hb__logo path { opacity: 0; }
 .gr-hb__logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
 @media (hover: hover) and (pointer: fine) {
@@ -847,7 +872,8 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .gr-hs__zoom { transform-box: view-box; transform-origin: 450px 600px; transform: scale(1.22); transition: transform 1.2s var(--gr-ease); }   /* starts already close in */
 .gr-hs__dim { fill: #1a42b3; opacity: 0; mix-blend-mode: multiply; }   /* the campaign blue (from the supplied swatch), multiplied over the greyscale photo */
 .gr-hs__pen path { stroke-dasharray: 1 2; stroke-dashoffset: 1.02; opacity: 0; }
-.gr-hs__logo, .gr-hs__tag, .gr-hs__grey { opacity: 0; }
+.gr-hs__tag, .gr-hs__grey { opacity: 0; }
+.gr-hs__logo { opacity: 1; }   /* at rest the finished logo already shows; on activation it restarts hidden (animation backwards fill) and the pen writes it */
 .gr-hs__tag { transform-box: fill-box; }
 @keyframes gr-hs-dim { from { opacity: 0; } to { opacity: .85; } }
 @keyframes gr-hs-pen { from { opacity: 1; stroke-dashoffset: 1.02; } to { opacity: 1; stroke-dashoffset: 0; } }
@@ -870,18 +896,83 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	.gr-tile.is-center .gr-tile__media > .gr-hs { filter: grayscale(0); }
 }
 
+/* Ulla Popken slider tile (inc/tile-ulla-popken.php): STOLZ appears letter by letter behind her (clear cuts), the scene fades to the backdrop beige, the white logo writes itself on */
+.gr-up { display: block; width: 100%; height: 100%; }
+.gr-up__l { fill: #fdf9f6; opacity: 1; }   /* STOLZ already shows behind her at rest; on activation the letters restart hidden and cut in one by one */
+.gr-up__bg { fill: #cea887; opacity: 0; }   /* the backdrop beige, sampled from the photo */
+.gr-up__pen path { stroke-dasharray: 1 2; stroke-dashoffset: 1.02; opacity: 0; }
+.gr-up__logo { opacity: 0; }
+@keyframes gr-up-cut { from { opacity: 0; } to { opacity: 1; } }   /* on in one frame: no fade */
+@keyframes gr-up-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gr-up-pen { from { opacity: 1; stroke-dashoffset: 1.02; } to { opacity: 1; stroke-dashoffset: 0; } }
+.gr-tile.is-active .gr-up__l { animation-name: gr-up-cut; animation-duration: 1ms; animation-fill-mode: both; }   /* each letter's delay is on the path */
+.gr-tile.is-active .gr-up__bg { animation: gr-up-in .6s ease 1.5s both; }
+.gr-tile.is-active .gr-up__pen path { animation-name: gr-up-pen; animation-timing-function: linear; animation-fill-mode: both; }   /* steady pen speed */
+.gr-tile.is-active .gr-up__logo { animation: gr-up-in .3s ease 3.9s both; }   /* settles the last pen edges and brings in the ® */
+.gr-up.gr-reset * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gr-up *, .gr-up { animation: none !important; transition: none !important; } }
+
+/* dm Zeit Wert Geben slider tile (inc/tile-zeit-wert-geben.php): on hover the four spreads fade in one after the other (delays on the images) and stay on the last one */
+.gr-zw { display: block; width: 100%; height: 100%; }
+.gr-zw__f { opacity: 0; }
+@keyframes gr-zw-in { from { opacity: 0; } to { opacity: 1; } }
+.gr-tile.is-active .gr-zw__f { animation: gr-zw-in .25s ease both; }
+.gr-zw.gr-reset * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gr-zw *, .gr-zw { animation: none !important; transition: none !important; } }
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile__media > .gr-up { filter: grayscale(1); transition: filter var(--gr-slow) var(--gr-ease); }
+	.gr-tile:hover .gr-tile__media > .gr-up { filter: grayscale(0); transform: none; }
+}
+@media (max-width: 767px) {
+	.gr-tile__media > .gr-up { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
+	.gr-tile.is-center .gr-tile__media > .gr-up { filter: grayscale(0); }
+}
+
+/* onebrain tile (inc/tile-onebrain.php). At rest: the portrait. On hover (or as the live tile on a phone) the photo zooms in slightly while the white ONEBRAIN outline
+   draws itself letter by letter (mask of traced outlines, each path's delay and length inline), the yellow circular logo fades in over the "AI", rotates and comes to rest. */
+.gr-ob { display: block; width: 100%; height: 100%; }
+.gr-ob__zoom { transform-box: view-box; transform-origin: 0 0; transform: translate(-240px, -67px) scale(1.7); transition: transform 1.2s var(--gr-ease); }   /* close crop on the face, as in the brand composite */
+.gr-ob__pen path { stroke-dasharray: 1 2; stroke-dashoffset: 1.02; opacity: 0; }
+.gr-ob__logo { opacity: 1; }   /* at rest the finished circle logo and wordmark show (the composite's end state); on activation they restart and animate */
+.gr-ob__wordfull { opacity: 1; }
+.gr-tile.is-active .gr-ob__wordfull { opacity: 0; }
+.gr-ob__spin { transform-box: view-box; }
+.gr-ob__spin { transform-origin: 644px 557px; }
+.gr-ob__ring { stroke-dasharray: 1 2; stroke-dashoffset: 0; }
+@keyframes gr-ob-pen { from { opacity: 1; stroke-dashoffset: 1.02; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes gr-ob-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gr-ob-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.gr-tile.is-active .gr-ob__zoom { transform: translate(-280px, -100px) scale(1.8); transition: transform 1.2s cubic-bezier(.4, 0, .2, 1); }
+.gr-tile.is-active .gr-ob__pen path { animation-name: gr-ob-pen; animation-timing-function: cubic-bezier(.5, 0, .3, 1); animation-fill-mode: both; }
+.gr-tile.is-active .gr-ob__ring { animation: gr-ob-pen 1.4s cubic-bezier(.5, 0, .3, 1) 1s both; }   /* the circle logo is drawn around, starting at the top, from 1 s */
+.gr-ob.gr-reset *:not(.gr-ob__zoom) { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gr-ob *, .gr-ob { animation: none !important; transition: none !important; } }
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile__media > .gr-ob { filter: grayscale(1); transition: filter var(--gr-slow) var(--gr-ease); }
+	.gr-tile:hover .gr-tile__media > .gr-ob { filter: grayscale(0); transform: none; }
+}
+@media (max-width: 767px) {
+	.gr-tile__media > .gr-ob { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
+	.gr-tile.is-center .gr-tile__media > .gr-ob { filter: grayscale(0); }
+}
+
 /* Slide click: a light grey circle grows over the image from the click point and the case intro fades in (motion.js) */
 .gr-tile__media { position: relative; }
 .gr-tile__intro {
-	position: absolute; inset: 0; z-index: 5; background: #f4f4f4; color: #000;
-	padding: var(--gr-gutter); box-sizing: border-box; overflow: hidden;
+	position: absolute; inset: 0; z-index: 5; color: var(--gr-intro-fg, #000);
+	padding: var(--gr-gutter); box-sizing: border-box; overflow: hidden; isolation: isolate;
 	display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-m, 1.5em);
 }
 .gr-tile__intro p {
-	margin: 0; font-family: var(--wp--preset--font-family--serif, "STIX Two Text", serif); font-size: var(--t-body); line-height: var(--lh-text);
-	opacity: 0; transform: translateY(.4em); transition: opacity .2s var(--gr-ease), transform .2s var(--gr-ease);
+	margin: 0; font-family: var(--wp--preset--font-family--sans); font-size: calc(var(--t-body) * .9); line-height: var(--lh-text);
+	opacity: 0; transition: opacity .2s var(--gr-ease);
 }
-.gr-tile__intro.is-on p { opacity: 1; transform: none; transition-duration: .6s; }
+.gr-tile__intro.is-on p { opacity: 1; transition-duration: .6s; }
+/* The colour disc: scaled from 0 to 1 by motion.js; stays on its own layer so nothing re-renders when it lands */
+.gr-tile__disc {
+	position: absolute; z-index: -1; border-radius: 50%; background: var(--gr-intro-bg, #f4f4f4);
+	transform: scale(0); will-change: transform; pointer-events: none;
+}
 /* Project facts (client, year, agency, type) at the foot of the slide, mono like the case page's facts strip */
 .gr-tile__intro dl {
 	display: grid; grid-template-columns: max-content 1fr; column-gap: 1.5em; row-gap: .15em; margin: 0;
@@ -889,12 +980,69 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 	opacity: 0; transition: opacity .2s var(--gr-ease);
 }
 .gr-tile__intro dd { margin: 0; }
+.gr-tile.is-covered .gr-tile__media > :not(.gr-tile__intro) { visibility: hidden; }   /* nothing keeps painting under the open intro */
+.gr-tile__intro dl { margin-bottom: -.45em; }   /* drops the line's half-leading and descender room, so the last baseline sits the side margin from the bottom */
 .gr-tile__intro.is-on dl { opacity: 1; transition-duration: .6s; transition-delay: .15s; }
 @media (max-width: 767px) {   /* the longest intros and their facts still fit the narrow phone slides */
-	.gr-tile__intro { padding: 14px; gap: 12px; }
-	.gr-tile__intro p { font-size: calc(var(--t-body) * .7); line-height: 1.35; }
-	.gr-tile__intro dl { font-size: calc(var(--t-small) * .85); column-gap: 1em; row-gap: 0; }
+	.gr-tile__intro { padding: 12px 14px; gap: 6px; }
+	.gr-tile__intro p { font-size: calc(var(--t-body) * .8); line-height: 1.28; }
+	.gr-tile__intro dl { font-size: calc(var(--t-small) * .72); column-gap: 1em; row-gap: 0; }
 }
 
 /* No keyboard focus outline anywhere on the site (overrides the browser ring and the slider/accordion rings above) */
 *:focus, *:focus-visible { outline: none !important; }
+/* Each case's circle takes the main colour of its thumbnail (user, 2026-12-12); slides without a thumbnail keep the light grey */
+.gr-img-handelsblatt      { --gr-intro-bg: #141a4e; --gr-intro-fg: #fff; }
+.gr-img-babor             { --gr-intro-bg: #f5d3c4; }
+.gr-img-rolf-benz-web     { --gr-intro-bg: #4e3a33; --gr-intro-fg: #fff; }
+.gr-img-ich-lebe-freistil { --gr-intro-bg: #3a4049; --gr-intro-fg: #fff; }   /* dark cold grey (user) */
+.gr-img-dm-online-shop    { --gr-intro-bg: #012777; --gr-intro-fg: #fff; }
+.gr-img-4711              { --gr-intro-bg: #4f2d3e; --gr-intro-fg: #fff; }
+.gr-img-brainhouse247     { --gr-intro-bg: #ec6431; }
+.gr-img-husqvarna         { --gr-intro-bg: #c9d0dc; }
+.gr-img-hautstark         { --gr-intro-bg: #2f4590; --gr-intro-fg: #fff; }   /* the blue of the tile's hover end frame (user) */
+.gr-img-ulla-popken       { --gr-intro-bg: #fee264; }   /* the campaign yellow (STOLZ reference) */
+.gr-img-onebrain          { --gr-intro-bg: #a63f2b; --gr-intro-fg: #fff; }   /* the photo's warm orange-red (user's swatch) */
+
+/* freistil brand development slider tile (inc/tile-freistil-brand.php): the photo zooms in slowly, construction guides run across the whole slide, the white logo is drawn in along them
+   (frei, stil, vertical ROLF BENZ), the guides fade and the parts slide into the one-line logo */
+.gr-fb { display: block; width: 100%; height: 100%; }
+.gr-fb__zoom { transform-box: view-box; transform-origin: 600px 560px; transform: scale(1); transition: transform 1.2s var(--gr-ease); }
+.gr-fb__scrim { fill: #000; opacity: .3; }   /* a light shade so the white lines hold up on the pale sofa */
+.gr-fb__guides { opacity: 1; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .35)); }
+.gr-fb__guides path { stroke-dasharray: 1 2; stroke-dashoffset: 0; }   /* at rest the stacked logo and its guides already show; on activation they restart (animation backwards fill) */
+.gr-fb__guides .gr-fb__dash { stroke-dasharray: 9 7; stroke-dashoffset: 0; opacity: 1; }
+.gr-fb__logo { opacity: .9; filter: drop-shadow(0 0 14px rgba(0, 0, 0, .22)); pointer-events: none; }
+.gr-fb__part { transform-origin: 0 0; }
+.gr-fb__line { stroke-dasharray: 1 2; stroke-dashoffset: 1.02; }   /* each part is first drawn as an outline, letter by letter, then filled */
+.gr-fb__fill { opacity: 1; }
+.gr-fb__frei { transform: translate(269px, 351.2px) scale(.7); }
+.gr-fb__stil { transform: translate(131.1px, 498.3px) scale(.7); }
+.gr-fb__rb { transform: translate(140.55px, 498.2px) scale(.7); }
+@keyframes gr-fb-line { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
+@keyframes gr-fb-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gr-fb-hide { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gr-fb-scrim { from { opacity: 0; } to { opacity: .3; } }
+
+@keyframes gr-fb-m-frei { to { transform: translate(267.4px, 467.9px) scale(.553); } }
+.gr-tile.is-active .gr-fb__zoom { transform: scale(1.26); transition: transform 7s cubic-bezier(.25, .5, .4, 1); }
+.gr-tile.is-active .gr-fb__scrim { animation: gr-fb-scrim .6s ease both; }
+.gr-tile.is-active .gr-fb__guides { animation: gr-fb-show .2s ease .2s both, gr-fb-hide .5s ease 3.7s forwards; }
+.gr-tile.is-active .gr-fb__guides path:not(.gr-fb__dash) { animation: gr-fb-line .7s cubic-bezier(.6, 0, .2, 1) both; }
+.gr-tile.is-active .gr-fb__guides .gr-fb__dash { animation: gr-fb-show .4s ease .9s both; }
+.gr-tile.is-active .gr-fb__line { animation: gr-fb-line 1.4s cubic-bezier(.45, 0, .25, 1) both, gr-fb-hide .5s ease 2.9s forwards; }
+.gr-tile.is-active .gr-fb__line--1 { animation-delay: .9s, 2.9s; }
+.gr-tile.is-active .gr-fb__line--2 { animation-delay: .9s, 2.9s; }
+.gr-tile.is-active .gr-fb__line--3 { animation-delay: .9s, 2.9s; }
+.gr-tile.is-active .gr-fb__fill { animation: gr-fb-show .6s ease 2.7s both; }
+.gr-tile.is-active .gr-fb__part { animation: gr-fb-m-frei .8s cubic-bezier(.65, 0, .25, 1) 3.8s forwards; }
+.gr-fb.gr-reset *:not(.gr-fb__zoom) { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gr-fb *, .gr-fb { animation: none !important; transition: none !important; } }
+@media (hover: hover) and (pointer: fine) {
+	.gr-tile__media > .gr-fb { filter: grayscale(1); transition: filter var(--gr-slow) var(--gr-ease); }
+	.gr-tile:hover .gr-tile__media > .gr-fb { filter: grayscale(0); }
+}
+@media (max-width: 767px) {
+	.gr-tile__media > .gr-fb { filter: grayscale(1); transition: filter .6s var(--gr-ease); }
+	.gr-tile.is-center .gr-tile__media > .gr-fb { filter: grayscale(0); }
+}

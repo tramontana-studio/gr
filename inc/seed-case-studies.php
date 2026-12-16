@@ -122,7 +122,7 @@ $case_studies[] = array(
 		array( '', $img( 'RB-web_Mood-2' ) ),
 		array( '', $img( 'RB-web_Mood-3' ) ),
 	), 'feature' )
-	. gr_m_device( '#1a1a1a', array( array( '', $img( 'RolfBenz-Web_ipad' ) ) ) )
+	. gr_group( 'gr-m gr-m-device gr-m-band', gr_phs( array( array( '', $img( 'RolfBenz-Web_ipad' ) ) ) ) . gr_scrollshot( 'rolf-benz-pdp-scroll.webp', 'Rolf Benz product detail page scrolling in a tablet' ), 'section', '#1a1a1a' )   // second tablet: the PDP scrolls (case.js)
 	. gr_m_quote(
 		'“Rolf Benz is a strong brand that has shaped German cultural history and is now on the threshold of a new era. In WongDoody, we have found the right partner for the further development of our brand and digital strategy and for the development of a holistic brand and service experience for our customers.”',
 		"Vanessa Herzog\nMarketing Director. Rolf Benz AG & Co. KG",

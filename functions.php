@@ -14,6 +14,10 @@ require_once __DIR__ . '/inc/tile-ich-lebe-freistil.php';
 require_once __DIR__ . '/inc/tile-4711.php';
 require_once __DIR__ . '/inc/tile-brainhouse247.php';
 require_once __DIR__ . '/inc/tile-hautstark.php';
+require_once __DIR__ . '/inc/tile-freistil-brand.php';
+require_once __DIR__ . '/inc/tile-onebrain.php';
+require_once __DIR__ . '/inc/tile-ulla-popken.php';
+require_once __DIR__ . '/inc/tile-zeit-wert-geben.php';
 require_once __DIR__ . '/inc/tile-images.php';
 require_once __DIR__ . '/inc/home-page.php';
 require_once __DIR__ . '/inc/project-order.php';
@@ -23,7 +27,9 @@ require_once __DIR__ . '/inc/legal.php';
 add_action( 'wp_enqueue_scripts', function () {
 	$ver = wp_get_theme()->get( 'Version' ) . '.' . filemtime( __DIR__ . '/assets/site.css' );
 	wp_enqueue_style( 'giampiero', get_theme_file_uri( 'assets/site.css' ), array(), $ver );
-	wp_enqueue_script( 'giampiero-motion', get_theme_file_uri( 'assets/motion.js' ), array(), $ver, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_enqueue_script( 'giampiero-loop', get_theme_file_uri( 'assets/loop.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/loop.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );   // endless hero slider: must run before the slider logic
+	wp_enqueue_script( 'giampiero-motion', get_theme_file_uri( 'assets/motion.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/motion.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_enqueue_script( 'giampiero-scramble', get_theme_file_uri( 'assets/scramble.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/scramble.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'giampiero', get_theme_file_uri( 'assets/site.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/site.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'giampiero-transition', get_theme_file_uri( 'assets/transition.js' ), array(), $ver . '.' . filemtime( __DIR__ . '/assets/transition.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	// Case study modules: styles on every page (the modules can be used anywhere), reveals script too.
@@ -89,6 +95,8 @@ add_action( 'wp_head', function () {
 	var d = document.documentElement, done = false;
 	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 	window.__grReady = false;
+	d.classList.add( 'gr-head-wait' );   // logo and Contact hidden from the first paint; motion.js fades them in (gr-header-in)
+	setTimeout( function () { d.classList.add( 'gr-header-in' ); }, 5000 );   // safety, if motion.js never runs
 	// Next-case push (case.js): the page arrives with its title already in place, so it is shown at once:
 	// no font gate (the fonts are cached from the page before) and no wipe.
 	var pushed = null;
