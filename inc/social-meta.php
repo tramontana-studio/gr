@@ -37,8 +37,8 @@ add_action( 'wp_head', function () {
 	if ( file_exists( $img ) ) {
 		$url    = get_theme_file_uri( GR_SEO_IMAGE ); // absolute; follows the site when it moves to the root
 		$tags[] = array( 'property', 'og:image', $url );
-		$tags[] = array( 'property', 'og:image:width', '1200' );
-		$tags[] = array( 'property', 'og:image:height', '630' );
+		$tags[] = array( 'property', 'og:image:width', '2400' );
+		$tags[] = array( 'property', 'og:image:height', '1260' );
 	}
 	$tags[] = array( 'property', 'og:video', GR_SEO_VIDEO );
 	$tags[] = array( 'property', 'og:video:type', 'video/mp4' );
