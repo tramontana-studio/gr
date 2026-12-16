@@ -1082,3 +1082,16 @@ html.gr-smooth { scroll-behavior: auto; } /* JS smooth scroller takes over */
 .cky-modal .cky-btn {
 	border-radius: 999px !important;
 }
+/* The custom cursor sits under the cookie layer, so show the normal system cursor over it. */
+html.gr-has-cursor .cky-consent-container,
+html.gr-has-cursor .cky-consent-container *,
+html.gr-has-cursor .cky-modal,
+html.gr-has-cursor .cky-modal *,
+html.gr-has-cursor .cky-overlay { cursor: auto !important; }
+html.gr-has-cursor .cky-consent-container button,
+html.gr-has-cursor .cky-consent-container a,
+html.gr-has-cursor .cky-modal button,
+html.gr-has-cursor .cky-modal a,
+html.gr-has-cursor .cky-modal label,
+html.gr-has-cursor .cky-switch,
+html.gr-has-cursor .cky-switch input { cursor: pointer !important; }
