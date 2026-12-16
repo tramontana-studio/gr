@@ -1095,3 +1095,7 @@ html.gr-has-cursor .cky-modal a,
 html.gr-has-cursor .cky-modal label,
 html.gr-has-cursor .cky-switch,
 html.gr-has-cursor .cky-switch input { cursor: pointer !important; }
+
+/* Hide the CookieYes floating "revisit consent" button (banner itself stays) */
+.cky-btn-revisit-wrapper,
+.cky-btn-revisit { display: none !important; }
