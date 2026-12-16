@@ -325,3 +325,12 @@
 		}() );
 	} );
 } )();
+
+/* Footer "Cookie policy" link: reopens the CookieYes preference centre (the floating revisit button is hidden). */
+document.addEventListener( 'click', function ( e ) {
+	var a = e.target.closest && e.target.closest( '.gr-cookie-settings' );
+	if ( ! a ) { return; }
+	e.preventDefault();
+	var b = document.querySelector( '.cky-btn-revisit' );
+	if ( b ) { b.click(); }
+} );
