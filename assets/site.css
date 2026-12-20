@@ -1110,7 +1110,8 @@ html.gr-has-cursor .cky-switch input { cursor: pointer !important; }
 .gr-tile { position: relative; }
 .gr-tile__title a:not([href="#"])::after { content: ""; position: absolute; inset: 0; }
 
-/* Phones, homepage: the first slide stays greyscale until the slider is first scrolled (site.js removes the class), then fades to colour */
+/* Phones, homepage: every slide is greyscale while the slider is out of view (site.js toggles the class), and fades back when it is scrolled into view */
 @media (max-width: 767px) {
-	.gr-tile.gr-first-grey .gr-tile__media img, .gr-tile.gr-first-grey .gr-tile__media > svg, .gr-tile.gr-first-grey .gr-tile__media > [class^="gr-"] { filter: grayscale(1) !important; }
+	.gr-tile__media { transition: background .3s, filter .6s var(--gr-ease); }
+	.gr-slider.gr-out-grey .gr-tile__media { filter: grayscale(1); }
 }

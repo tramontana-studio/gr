@@ -151,13 +151,12 @@
 		window.addEventListener( 'resize', update );
 		update();
 
-		/* Homepage: the first slide is greyscale while the slider is out of view and fades to colour when the page scroll brings it into view; scrolling back up greys it again (user, 2026-12-20) */
-		if ( document.body.classList.contains( 'home' ) && tiles[ 0 ] && 'IntersectionObserver' in window ) {
-			var first = tiles[ 0 ];
-			first.classList.add( 'gr-first-grey' );
+		/* Homepage: all slides are greyscale while the slider is out of view; they fade to the usual state (the centred slide in colour on phones) when the page scroll brings the slider into view, and back to grey when it is scrolled out again (user, 2026-12-20) */
+		if ( document.body.classList.contains( 'home' ) && 'IntersectionObserver' in window ) {
+			slider.classList.add( 'gr-out-grey' );
 			new IntersectionObserver( function ( entries ) {
-				entries.forEach( function ( e ) { first.classList.toggle( 'gr-first-grey', ! e.isIntersecting ); } );
-			}, { threshold: 0.5 } ).observe( first );
+				entries.forEach( function ( e ) { slider.classList.toggle( 'gr-out-grey', ! e.isIntersecting ); } );
+			}, { threshold: 0.5 } ).observe( slider );
 		}
 
 		/* ---------- Phones: the tile nearest the middle is the active one (colour); the others stay grey ---------- */
