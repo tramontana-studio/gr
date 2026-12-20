@@ -151,17 +151,13 @@
 		window.addEventListener( 'resize', update );
 		update();
 
-		/* Homepage: the first slide is greyscale until the page scroll brings the slider into view, then it fades to colour (user, 2026-12-20) */
-		if ( document.body.classList.contains( 'home' ) && tiles[ 0 ] ) {
+		/* Homepage: the first slide is greyscale while the slider is out of view and fades to colour when the page scroll brings it into view; scrolling back up greys it again (user, 2026-12-20) */
+		if ( document.body.classList.contains( 'home' ) && tiles[ 0 ] && 'IntersectionObserver' in window ) {
 			var first = tiles[ 0 ];
-			var colour = function () { first.classList.remove( 'gr-first-grey' ); };
-			if ( 'IntersectionObserver' in window ) {
-				first.classList.add( 'gr-first-grey' );
-				var io = new IntersectionObserver( function ( entries ) {
-					if ( entries.some( function ( e ) { return e.isIntersecting; } ) ) { colour(); io.disconnect(); }
-				}, { threshold: 0.5 } );
-				io.observe( first );
-			}
+			first.classList.add( 'gr-first-grey' );
+			new IntersectionObserver( function ( entries ) {
+				entries.forEach( function ( e ) { first.classList.toggle( 'gr-first-grey', ! e.isIntersecting ); } );
+			}, { threshold: 0.5 } ).observe( first );
 		}
 
 		/* ---------- Phones: the tile nearest the middle is the active one (colour); the others stay grey ---------- */
