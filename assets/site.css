@@ -1109,3 +1109,8 @@ html.gr-has-cursor .cky-switch input { cursor: pointer !important; }
 :root { --gr-intro-top: clamp(var(--space-160), 22vw, var(--space-320)); }
 .gr-tile { position: relative; }
 .gr-tile__title a:not([href="#"])::after { content: ""; position: absolute; inset: 0; }
+
+/* Phones, homepage: the first slide stays greyscale until the slider is first scrolled (site.js removes the class), then fades to colour */
+@media (max-width: 767px) {
+	.gr-tile.gr-first-grey .gr-tile__media img, .gr-tile.gr-first-grey .gr-tile__media > svg, .gr-tile.gr-first-grey .gr-tile__media > [class^="gr-"] { filter: grayscale(1) !important; }
+}

@@ -151,6 +151,18 @@
 		window.addEventListener( 'resize', update );
 		update();
 
+		/* Homepage: the first slide is greyscale until the slider is first scrolled, then it fades to colour (user, 2026-12-20) */
+		if ( document.body.classList.contains( 'home' ) && tiles[ 0 ] ) {
+			var first = tiles[ 0 ];
+			first.classList.add( 'gr-first-grey' );
+			var colour = function () {
+				if ( slider.scrollLeft < 4 ) return;
+				first.classList.remove( 'gr-first-grey' );
+				slider.removeEventListener( 'scroll', colour );
+			};
+			slider.addEventListener( 'scroll', colour, { passive: true } );
+		}
+
 		/* ---------- Phones: the tile nearest the middle is the active one (colour); the others stay grey ---------- */
 		var phone = window.matchMedia( '(max-width: 767px)' );
 		var cRaf = 0;
