@@ -151,16 +151,17 @@
 		window.addEventListener( 'resize', update );
 		update();
 
-		/* Homepage: the first slide is greyscale until the slider is first scrolled, then it fades to colour (user, 2026-12-20) */
+		/* Homepage: the first slide is greyscale until the page scroll brings the slider into view, then it fades to colour (user, 2026-12-20) */
 		if ( document.body.classList.contains( 'home' ) && tiles[ 0 ] ) {
 			var first = tiles[ 0 ];
-			first.classList.add( 'gr-first-grey' );
-			var colour = function () {
-				if ( slider.scrollLeft < 4 ) return;
-				first.classList.remove( 'gr-first-grey' );
-				slider.removeEventListener( 'scroll', colour );
-			};
-			slider.addEventListener( 'scroll', colour, { passive: true } );
+			var colour = function () { first.classList.remove( 'gr-first-grey' ); };
+			if ( 'IntersectionObserver' in window ) {
+				first.classList.add( 'gr-first-grey' );
+				var io = new IntersectionObserver( function ( entries ) {
+					if ( entries.some( function ( e ) { return e.isIntersecting; } ) ) { colour(); io.disconnect(); }
+				}, { threshold: 0.5 } );
+				io.observe( first );
+			}
 		}
 
 		/* ---------- Phones: the tile nearest the middle is the active one (colour); the others stay grey ---------- */
