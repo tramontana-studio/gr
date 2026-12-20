@@ -38,6 +38,7 @@ window.grAnalyticsConsent = function ( on ) { gtag( 'consent', 'update', { analy
 } )();
 gtag('js', new Date());
 gtag('config', '<?php echo esc_js( $id ); ?>');
+gtag('config', 'G-PZ70W8954C'); // GA4 stream "GR", sent directly in case the Google tag's destination routing is missing
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo esc_attr( $id ); ?>"></script>
 	<?php
