@@ -480,7 +480,26 @@
 		} );
 	}, { rootMargin: '0px 0px -8% 0px', threshold: 0 } );
 	// Start observing only once the page has faded in, so the first reveals don't play behind it.
-	function begin() { items.forEach( function ( el ) { io.observe( el ); } ); }
+	function begin() {
+		items.forEach( function ( el ) { io.observe( el ); } );
+		// iPhone Safari can miss or delay the observer's first report for the slider (it sits in a horizontal scroller and the
+		// address bar changes the viewport on load), so the tiles only appeared after a scroll. Check the slider by hand too:
+		// on load, after the layout settles, and on viewport changes. Only reveals, never hides (the observer still resets).
+		var vv = window.visualViewport;
+		function sliderCheck() {
+			var h = ( vv && vv.height ) || window.innerHeight;
+			document.querySelectorAll( '.gr-slider' ).forEach( function ( sl ) {
+				var r = sl.getBoundingClientRect();
+				if ( r.height > 0 && r.top < h * 0.92 && r.bottom > 0 ) sl.querySelectorAll( '.gr-tile' ).forEach( function ( t ) { t.classList.add( 'is-in' ); } );
+			} );
+		}
+		sliderCheck();
+		[ 150, 500, 1200, 2500 ].forEach( function ( ms ) { setTimeout( sliderCheck, ms ); } );
+		window.addEventListener( 'load', sliderCheck );
+		window.addEventListener( 'pageshow', sliderCheck );
+		window.addEventListener( 'resize', sliderCheck );
+		if ( vv ) vv.addEventListener( 'resize', sliderCheck );
+	}
 	if ( window.__grReady === false ) {
 		window.addEventListener( 'gr:ready', begin, { once: true } );   // set to false by the inline script in the head
 	} else {
