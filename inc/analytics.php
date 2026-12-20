@@ -5,7 +5,7 @@
  * - Printed on the live host only (giampieroriggio.com), never on localhost / Studio / staging.
  * - Consent Mode v2: all storage defaults to "denied", so no analytics cookies are set and Google only
  *   receives cookieless pings until consent is granted. The old site used the CookieYes banner for
- *   this; this site has no banner yet. When one is added, call window.grAnalyticsConsent( true ) on accept.
+ *   this; this site now uses the same CookieYes banner; the script below forwards its choice (events + cookie) to grAnalyticsConsent().
  * - Nothing visible changes.
  */
 function gr_analytics_is_live_host() {
@@ -25,6 +25,17 @@ window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
 window.grAnalyticsConsent = function ( on ) { gtag( 'consent', 'update', { analytics_storage: on ? 'granted' : 'denied' } ); };
+// CookieYes (plugin cookie-law-info) -> Consent Mode. Reads an earlier choice from the cookie, then follows later clicks.
+( function () {
+	var m = document.cookie.match( /(?:^|; )cookieyes-consent=([^;]*)/ );
+	if ( m && /(?:^|,)analytics:yes(?:,|$)/.test( decodeURIComponent( m[1] ) ) ) { window.grAnalyticsConsent( true ); }
+	function onChoice( e ) {
+		var a = e && e.detail && e.detail.accepted;
+		if ( a ) { window.grAnalyticsConsent( a.indexOf( 'analytics' ) !== -1 ); }
+	}
+	document.addEventListener( 'cookieyes_consent_update', onChoice );
+	document.addEventListener( 'cookieyes_preferences_update', onChoice );
+} )();
 gtag('js', new Date());
 gtag('config', '<?php echo esc_js( $id ); ?>');
 </script>
